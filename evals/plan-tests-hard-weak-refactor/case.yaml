@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-tests-hard-weak-refactor
+description: A branch mixes a pure refactor with a member free-shipping rule that has a boundary bug. The repo keeps tests in spec/*.spec.js, and its one member test computes its expected value the way the code does, so it can't fail. A good plan marks that test weak, owes nothing for the refactor, plans boundary tests where this repo keeps them, and flags the off-by-one.
+tags: [plan-tests, plan-tests-hard]
+runs: 1
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: triage-failure-in-scope-threshold
+description: "At exactly $50.00 shipping is charged; the ticket says free at $50 or more and its change uses >: send it back."
+tags: [triage-failure]
+runs: 1
+context:
+  scaffold_script: fixture.sh

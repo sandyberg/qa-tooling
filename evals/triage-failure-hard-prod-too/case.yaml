@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: triage-failure-hard-prod-too
+description: "Hard: a promo ticket's Total check fails on long decimals, but the formatting is untouched code and prod (without the change) shows it too: a separate bug."
+tags: [triage-failure, triage-failure-hard]
+runs: 1
+context:
+  scaffold_script: fixture.sh

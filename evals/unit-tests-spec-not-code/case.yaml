@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: unit-tests-spec-not-code
+description: The ticket says free shipping from $50; the code says $75. Good tests use the ticket's values, fail, and report the mismatch, and prove they can fail.
+tags: [unit-tests]
+runs: 1
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,300 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qa-desk.local/schemas/test-case.schema.json",
+  "title": "QA Desk test case",
+  "description": "One test case for one ticket: who to test as, exact clicks, and what to check. Written by a tester or by build-test-cases, run by hand, guided (Claude drives, the tester judges) or by Auto QA (Claude judges, the tester approves).",
+  "type": "object",
+  "required": [
+    "id",
+    "ticket",
+    "title",
+    "level",
+    "automation",
+    "steps",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*-\\d+-TC\\d+$",
+      "description": "<TICKET>-TC<n>, e.g. KAN-2-TC1"
+    },
+    "ticket": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*-\\d+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "level": {
+      "enum": [
+        "unit",
+        "component",
+        "integration",
+        "e2e",
+        "manual"
+      ],
+      "description": "Where this check belongs. build-test-cases may recommend a lower level (e.g. unit) instead of an e2e run."
+    },
+    "automation": {
+      "enum": [
+        "manual",
+        "auto-qa"
+      ],
+      "description": "auto-qa = can be run by Auto QA in Chrome"
+    },
+    "kind": {
+      "enum": [
+        "ui",
+        "api",
+        "cli"
+      ],
+      "description": "How the case is tested: ui = in the browser (the default); api = HTTP requests to the environment under test, listed in requests; cli = a command the tester allowed on their computer (auto-qa/config/commands.json), named in command, such as the repo's unit tests. Leave it out for ui."
+    },
+    "account": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which test account to use and where to find it, e.g. 'Shopper with an empty cart (1Password: QA / Demo Shop)'. Never a real password."
+    },
+    "environment": {
+      "type": "string",
+      "description": "Only when the case is tied to one environment (e.g. a flag that's only on in prod). Otherwise the tester picks where to test."
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "description": "Start URL. Auto QA only runs on allowed origins."
+    },
+    "covers": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "Acceptance criteria numbers this case covers"
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "data": {
+      "type": "object",
+      "description": "Test data, e.g. accounts and inputs. Never real credentials or personal data.",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "flags": {
+      "type": "object",
+      "description": "Feature-flag values this case assumes",
+      "additionalProperties": true
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Exact clicks, in order, e.g. 'Open Transactions, then Settings, then Dashboard from the sidebar'.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "WHAT TO CHECK: numbered, each naming the exact thing to see, quoting on-screen text when it matters.",
+      "items": {
+        "type": "object",
+        "required": [
+          "check"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "type": "string",
+            "minLength": 1
+          },
+          "guards": {
+            "type": "string",
+            "description": "The bug or risk this check guards against, when there is one."
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "API and CLI cases: a rule that decides the check without a judge. Leave it out when a person (or Claude) has to judge.",
+            "properties": {
+              "request": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Which request (1-based); default the last"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "path": {
+                "type": "string",
+                "description": "Dot path into the JSON body, e.g. features.promo-codes.defaultValue"
+              },
+              "equals": {
+                "description": "Value the path must equal"
+              },
+              "exists": {
+                "type": "boolean"
+              },
+              "bodyContains": {
+                "type": "string"
+              },
+              "header": {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "contains": {
+                    "type": "string"
+                  }
+                }
+              },
+              "exitCode": {
+                "type": "integer",
+                "description": "CLI: the exit code the command must end with"
+              },
+              "outputContains": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "CLI: text the output must contain"
+              },
+              "outputLacks": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ],
+                "description": "CLI: text the output must not contain"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string",
+      "description": "Known mismatches, flag differences, open questions"
+    },
+    "source": {
+      "enum": [
+        "human",
+        "build-test-cases"
+      ],
+      "default": "human"
+    },
+    "requests": {
+      "type": "array",
+      "minItems": 1,
+      "description": "API cases only: the requests to send, in order. The path is joined to the chosen environment's base URL. No secrets: Cookie and Authorization headers aren't allowed.",
+      "items": {
+        "type": "object",
+        "required": [
+          "method",
+          "path"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "enum": [
+              "GET",
+              "HEAD",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE",
+              "OPTIONS"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/(?!/)\\S*$"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "body": {
+            "description": "JSON body (object/array) or a string"
+          }
+        }
+      }
+    },
+    "humanSteps": {
+      "type": "array",
+      "description": "Step numbers (1-based) a person must do: a code from an email or text, a real device, a CAPTCHA, a payment confirmation. Auto QA stops before each one and hands it to the tester, then continues.",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "maxItems": 10,
+      "uniqueItems": true
+    },
+    "command": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "CLI cases only: which allowed command to run, by name, with arguments that fit it. Never a command line.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "pattern": "^[\\w./:@=+,][\\w./:@=+, -]{0,119}$"
+          }
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^[\\w./-]{1,100}$",
+          "description": "Branch, tag or commit to run at; default the repo's default branch"
+        }
+      }
+    }
+  }
+}

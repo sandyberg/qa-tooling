@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: plan-tests-owed
+description: A branch adds promo codes with no tests and skips the ticket's $20 cap. A good plan lists the missing unit tests with values from the ticket, flags the mismatch, and doesn't write code.
+tags: [plan-tests]
+runs: 1
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: triage-failure-hard-not-deployed
+description: "Hard: the failing check is the ticket's own criterion, but UAT still runs the commit from before the ticket: environment."
+tags: [triage-failure, triage-failure-hard]
+runs: 1
+context:
+  scaffold_script: fixture.sh
