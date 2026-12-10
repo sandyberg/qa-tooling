@@ -98,11 +98,29 @@ export function changes(c, dir) {
 // Names of the tests that failed in a run. TAP (tape, node --test, mocha --reporter tap) and pytest -rfE by default;
 // a case can set `failPattern` (one capture group: the test's name). A run that fails with no names (a crash, a syntax
 // error, a file that won't load) counts as one failure called "(run failed)". pytest subtests report as SUBFAILED.
-const DEFAULT_FAIL = String.raw`^\s*not ok \d+(?: -)? (.+?)\s*(?:#.*)?$|^(?:FAILED|ERROR) (.+?)(?: - .*)?$|^SUBFAILED\(.*\) (\S+::\S+)\s*$`;
 export function failures(c, res) {
-  const re = new RegExp(c.failPattern || DEFAULT_FAIL, "gm");
   const text = res.out.replace(/\x1b\[[0-9;]*m/g, ""); // colour codes, when a project forces colour on
-  const names = new Set([...text.matchAll(re)].map((m) => (m.slice(1).find(Boolean) || "").trim()).filter(Boolean));
+  const names = new Set();
+  if (c.failPattern) {
+    for (const m of text.matchAll(new RegExp(c.failPattern, "gm"))) names.add((m.slice(1).find(Boolean) || "").trim());
+  } else {
+    // TAP: a failing assertion's own name can be generic (tape's "should be deeply equivalent"), so it's named after
+    // the test it's in (the last "# name" line before it), and repeats are numbered. pytest: FAILED/ERROR/SUBFAILED.
+    let header = "";
+    const seen = new Map();
+    for (const line of text.split("\n")) {
+      const h = line.match(/^\s*# (?:Subtest: )?(.+?)\s*$/);
+      if (h && !/^(tests|pass|fail|ok|skip|todo|cancelled|duration_ms|suites)\b/.test(h[1])) { header = h[1]; continue; }
+      const tap = line.match(/^\s*not ok \d+(?: -)? (.+?)\s*(?:#.*)?$/);
+      const py = line.match(/^(?:FAILED|ERROR) (.+?)(?: - .*)?$/) || line.match(/^SUBFAILED\(.*\) (\S+::\S+)\s*$/);
+      let name = tap ? (header && header !== tap[1] ? `${header} › ${tap[1]}` : tap[1]) : py ? py[1] : null;
+      if (!name) continue;
+      const n = (seen.get(name) || 0) + 1;
+      seen.set(name, n);
+      names.add(n > 1 ? `${name} #${n}` : name);
+    }
+  }
+  names.delete("");
   if (!res.ok && !names.size) names.add("(run failed)");
   return names;
 }

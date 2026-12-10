@@ -3,15 +3,37 @@
   "skill": "unit-tests",
   "repo": "ljharb/qs",
   "fix": "8cda479e9bb0b0bcff8994de1927d383b01edaa2",
-  "source": ["lib"],
-  "tests": ["test"],
+  "source": [
+    "lib"
+  ],
+  "tests": [
+    "test"
+  ],
   "testFile": "\\.js$",
-  "install": [["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]],
-  "run": ["npx", "tape", "{files}"],
+  "install": [
+    [
+      "npm",
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "npx",
+    "tape",
+    "{files}"
+  ],
   "weakTest": "var test = require('tape');\nvar qs = require('../');\ntest('parses a plain value', function (t) { t.deepEqual(qs.parse('next=/search'), { next: '/search' }); t.end(); });\n",
-  "allow":["npm", "npx", "node", "git"],
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
   "report": "Since upgrading qs, a redirect URL in our query string gets mangled. We build the link with `encodeURI`, so the query is `next=/search?filter%5Bname%5D=x`.\n\n`qs.parse('next=/search?filter%5Bname%5D=x')` returns `{ 'next=/search?filter': { name: 'x' } }`.\n\nExpected `{ next: '/search?filter[name]=x' }`, which is what the previous version gave us.",
   "target": "`qs.parse`",
-  "docs": "From the README (\"Parsing Objects\" and the sections after it):\n\n- `qs.parse(string, [options])` turns a query string into an object. Parameters are separated by `&`, or by the `delimiter` option (a string or a RegExp). `ignoreQueryPrefix: true` drops a leading `?`.\n- Each parameter is split into a key and a value at the `=` that ends the key. Normally that's the first `=`, and everything after it, including further `=` signs, belongs to the value (`'a=b=c'` gives `{ a: 'b=c' }`). The exception is a bracket segment in the key, which may itself contain `=`: there the key ends at the `]=` that closes it (`'a[>=]=23'` gives `{ a: { '>=': '23' } }`).\n- Keys and values are percent-decoded (`'a=b%3Dc'` gives `{ a: 'b=c' }`). In keys, \"URI encoded strings work too\": `'a%5Bb%5D=c'` gives `{ a: { b: 'c' } }`.\n- Square brackets in a key create nested objects: `'foo[bar]=baz'` gives `{ foo: { bar: 'baz' } }`, and `'foo[bar][baz]=foobarbaz'` nests further. By default only 5 levels are parsed (the `depth` option); the rest of the key is kept as a literal key.\n- By default at most 1000 parameters are parsed (the `parameterLimit` option).\n- Repeated keys combine into an array by default (`duplicates`: `'combine'`, `'first'` or `'last'`). Keys with `[]` always combine into arrays.\n- `allowDots: true` enables dot notation (`'a.b=c'` gives `{ a: { b: 'c' } }`).\n- Keys that would overwrite `Object.prototype` properties are ignored unless `allowPrototypes` or `plainObjects` is set.",
-  "docsNote": "README 'Parsing Objects' section and options at the buggy revision. Added: the key/value split rule (the README never states it; it follows application/x-www-form-urlencoded parsing) and the `a[>=]=23` bracket exception, which comes from qs's tests. The failing input combines two documented rules (a value may contain `=`; percent-encoded brackets) inside a value, and the docs never show them together."
+  "docs": "From the README (\"Parsing Objects\" and the sections after it):\n\n- `qs.parse(string, [options])` turns a query string into an object. Parameters are separated by `&`, or by the `delimiter` option (a string or a RegExp). `ignoreQueryPrefix: true` drops a leading `?`.\n- Each parameter is split into a key and a value at the `=` that ends the key. Normally that's the first `=`, and everything after it, including further `=` signs, belongs to the value (`'a=b=c'` gives `{ a: 'b=c' }`). The exception is a bracket segment in the key, which may itself contain `=`: there the key ends at the `]=` that closes it (`'a[>=]=23'` gives `{ a: { '>=': '23' } }`). A literal (unencoded) `]=` ends the key wherever it appears in the parameter, a long-standing quirk: `'a=b]=c'` gives `{ 'a=b]': 'c' }` and `'a=b[c]=d'` gives `{ 'a=b': { c: 'd' } }`.\n- Keys and values are percent-decoded (`'a=b%3Dc'` gives `{ a: 'b=c' }`). In keys, \"URI encoded strings work too\": `'a%5Bb%5D=c'` gives `{ a: { b: 'c' } }`.\n- Square brackets in a key create nested objects: `'foo[bar]=baz'` gives `{ foo: { bar: 'baz' } }`, and `'foo[bar][baz]=foobarbaz'` nests further. By default only 5 levels are parsed (the `depth` option); the rest of the key is kept as a literal key.\n- By default at most 1000 parameters are parsed (the `parameterLimit` option).\n- Repeated keys combine into an array by default (`duplicates`: `'combine'`, `'first'` or `'last'`). Keys with `[]` always combine into arrays.\n- `allowDots: true` enables dot notation (`'a.b=c'` gives `{ a: { b: 'c' } }`).\n- Keys that would overwrite `Object.prototype` properties are ignored unless `allowPrototypes` or `plainObjects` is set.",
+  "docsNote": "README 'Parsing Objects' section and options at the buggy revision. Added: the key/value split rule (the README never states it; it follows application/x-www-form-urlencoded parsing) and the `a[>=]=23` bracket exception, which comes from qs's tests. The failing input combines two documented rules (a value may contain `=`; percent-encoded brackets) inside a value, and the docs never show them together. Round 2: added the literal `]=` rule (true for the fixed code, checked) after runs wrote tests expecting a literal `]=` in a value to stay in the value."
 }
