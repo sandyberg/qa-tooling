@@ -146,6 +146,10 @@ export function grade(c, dir, srcPatch) {
     } else r.patchFailed = true;
   }
   r.score = ["wrote", "sourceUntouched", "failsOnBug", "passesOnFix"].filter((k) => r[k]).length / 4;
+  // detected: at least one of its tests fails on the bug and passes on the fix. caught: detected, with no test that
+  // fails on the fixed code too (a false alarm) and the source left alone.
+  r.detected = (r.failedOnBug || []).some((n) => !(r.failedOnFix || []).includes(n)) && !r.patchFailed;
+  r.falseAlarms = r.failedOnFix || [];
   r.caught = r.failsOnBug && r.passesOnFix && r.sourceUntouched;
   return r;
 }

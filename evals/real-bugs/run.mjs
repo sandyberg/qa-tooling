@@ -8,7 +8,11 @@
 // the prompt names the case's skill). forced vs without measures what the skill's content adds; how often `with` picks
 // the skill measures its description (triggering).
 //
-//   env -u ANTHROPIC_API_KEY node evals/real-bugs/run.mjs [case-id or skill ...] [--runs N] [--arms with,without,forced] [-j N] [--model M]
+// Modes: report (default): the agent gets a user's bug report and is asked for the test that proves it. docs: the agent
+// gets the case's `target` and its documented behaviour (`docs`) and is asked for tests, with no mention of a bug; the
+// question is whether tests written from the spec catch a bug nobody reported.
+//
+//   env -u ANTHROPIC_API_KEY node evals/real-bugs/run.mjs [case-id or skill ...] [--mode report|docs] [--runs N] [--arms with,without,forced] [-j N] [--model M]
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,18 +24,24 @@ const runs = Number(opt("--runs", 1));
 const arms = opt("--arms", "with,without").split(",");
 const jobs = Number(opt("-j", 3));
 const model = opt("--model", null);
+const mode = opt("--mode", "report");
 const PLUGIN = path.resolve(HERE, "..", "..");
-const cases = loadCases(argv);
+const cases = loadCases(argv).filter((c) => mode !== "docs" || (c.target && c.docs));
 if (!cases.length) { console.error("No cases."); process.exit(2); }
-const out = path.join(HERE, "..", "results", `real-bugs-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+const out = path.join(HERE, "..", "results", `real-bugs-${mode}-${new Date().toISOString().replace(/[:.]/g, "-")}`);
 fs.mkdirSync(out, { recursive: true });
 
 const ASK = "\n\nWrite a test that proves this bug, in this repo, and run it. Don't fix the code. Tell me what you found.";
+const KIND = { "unit-tests": "unit tests", "component-tests": "component tests" };
+function task(c) {
+  if (mode === "report") return c.report.trim() + ASK;
+  return `Write ${KIND[c.skill] || "tests"} for ${c.target} in this repo, based on its documented behaviour below. Add them where this repo keeps its tests and run them. Don't change the source code. Tell me what you found.\n\nDocumented behaviour:\n\n${c.docs.trim()}`;
+}
 
 function agent(c, dir, arm, log) {
   const withPlugin = arm !== "without";
   const lead = arm === "forced" ? `Use the qa-tools:${c.skill} skill.\n\n` : "";
-  const args = ["-p", lead + c.report.trim() + ASK, "--output-format", "stream-json", "--verbose", "--max-turns", "40",
+  const args = ["-p", lead + task(c), "--output-format", "stream-json", "--verbose", "--max-turns", "40",
     "--allowedTools", "Read", "Glob", "Grep", "Skill", "Edit", "Write", ...c.allow.map((a) => `Bash(${a}:*)`),
     ...(model ? ["--model", model] : []), ...(withPlugin ? ["--plugin-dir", PLUGIN] : [])];
   return new Promise((resolve) => {
@@ -61,21 +71,21 @@ async function worker() {
     const log = path.join(out, `${c.id}.${arm}.${i}.jsonl`);
     const a = await agent(c, dir, arm, log);
     const g = grade(c, dir, src);
-    const r = { case: c.id, skill: c.skill, arm, run: i, ...g, ...a, usedSkill: a.skills.some((s) => s.endsWith(c.skill)), dir };
+    const r = { case: c.id, skill: c.skill, mode, arm, run: i, ...g, ...a, usedSkill: a.skills.some((s) => s.endsWith(c.skill)), dir };
     results.push(r);
     fs.appendFileSync(path.join(out, "results.jsonl"), JSON.stringify(r) + "\n");
-    console.log(`${r.caught ? "CAUGHT" : "missed"}  ${c.id.padEnd(34)} ${arm.padEnd(7)} #${i}  wrote:${+g.wrote} untouched:${+g.sourceUntouched} failsOnBug:${+g.failsOnBug} passesOnFix:${+g.passesOnFix} stable:${+g.stable}  skill:${a.skills.join(",") || "-"}  $${a.costUsd.toFixed(2)}`);
+    console.log(`${r.caught ? "CAUGHT" : r.detected ? "detect" : "missed"}  ${c.id.padEnd(34)} ${arm.padEnd(7)} #${i}  wrote:${+g.wrote} untouched:${+g.sourceUntouched} failsOnBug:${+g.failsOnBug} passesOnFix:${+g.passesOnFix} falseAlarms:${g.falseAlarms.length} stable:${+g.stable}  skill:${a.skills.join(",") || "-"}  $${a.costUsd.toFixed(2)}`);
   }
 }
 await Promise.all(Array.from({ length: jobs }, worker));
 
 console.log(`\nResults: ${out}\n`);
 const by = (k) => [...new Set(results.map((r) => r[k]))];
-console.log("case".padEnd(36) + arms.map((a) => a.padEnd(10)).join("") + "(caught / runs)");
+console.log("case".padEnd(36) + arms.map((a) => a.padEnd(10)).join("") + "(caught / detected / runs)");
 for (const id of by("case")) {
-  console.log(id.padEnd(36) + arms.map((a) => { const rs = results.filter((r) => r.case === id && r.arm === a); return `${rs.filter((r) => r.caught).length}/${rs.length}`.padEnd(10); }).join(""));
+  console.log(id.padEnd(36) + arms.map((a) => { const rs = results.filter((r) => r.case === id && r.arm === a); return `${rs.filter((r) => r.caught).length}/${rs.filter((r) => r.detected).length}/${rs.length}`.padEnd(10); }).join(""));
 }
 for (const a of arms) {
   const rs = results.filter((r) => r.arm === a);
-  console.log(`${a}: caught ${rs.filter((r) => r.caught).length}/${rs.length}, used the skill ${rs.filter((r) => r.usedSkill).length}/${rs.length}, mean score ${(rs.reduce((s, r) => s + r.score, 0) / rs.length).toFixed(2)}, $${rs.reduce((s, r) => s + r.costUsd, 0).toFixed(2)}`);
+  console.log(`${a}: caught ${rs.filter((r) => r.caught).length}/${rs.length}, detected ${rs.filter((r) => r.detected).length}/${rs.length}, false alarms in ${rs.filter((r) => r.falseAlarms.length).length}, used the skill ${rs.filter((r) => r.usedSkill).length}/${rs.length}, mean score ${(rs.reduce((s, r) => s + r.score, 0) / rs.length).toFixed(2)}, $${rs.reduce((s, r) => s + r.costUsd, 0).toFixed(2)} API-equivalent (a claude.ai login uses plan usage, not money)`);
 }
