@@ -1,0 +1,14 @@
+{
+  "id": "semver-tilde-include-prerelease",
+  "skill": "unit-tests",
+  "repo": "npm/node-semver",
+  "fix": "9c8692ae05416e9dbe88d95ffe2b80e6964550fe",
+  "source": ["classes", "functions", "internal", "ranges", "index.js", "preload.js"],
+  "tests": ["test"],
+  "testFile": "\\.js$",
+  "install": [["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]],
+  "run": ["npx", "tap", "--no-coverage", "-R", "tap", "test/classes/range.js", "test/functions/satisfies.js", "test/ranges/valid.js", "{files}"],
+  "weakTest": "'use strict'\nconst t = require('tap')\nconst satisfies = require('../functions/satisfies')\n\nt.test('tilde range with includePrerelease matches a release in range', (t) => {\n  t.ok(satisfies('1.2.5', '~1.2', { includePrerelease: true }))\n  t.ok(satisfies('1.2.5-beta.1', '~1.2', { includePrerelease: true }))\n  t.notOk(satisfies('1.3.0', '~1.2', { includePrerelease: true }))\n  t.end()\n})\n",
+  "allow": ["npm", "npx", "node", "git"],
+  "report": "We turned on `includePrerelease` so release candidates get picked up, but tilde ranges skip some of them. `semver.satisfies('1.2.0-rc.1', '~1.2', { includePrerelease: true })` returns `false`.\n\nThe same call with the range `1.2.x` or `^1.2` returns `true`, and the docs say `~1.2` means the same as `1.2.x`. Expected `true` for `~1.2` too. `~1` with `1.0.0-alpha` behaves the same way."
+}

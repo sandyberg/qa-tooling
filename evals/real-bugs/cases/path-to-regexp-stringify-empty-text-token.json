@@ -1,0 +1,15 @@
+{
+  "id": "path-to-regexp-stringify-empty-text-token",
+  "skill": "unit-tests",
+  "repo": "pillarjs/path-to-regexp",
+  "fix": "7dd6f8f7bd63ae8bffca0968144508228dc61729",
+  "source": ["src/index.ts"],
+  "tests": ["src", ":(exclude)src/index.ts"],
+  "testFile": "\\.spec\\.ts$",
+  "install": [["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]],
+  "run": ["npx", "vitest", "run", "--reporter=tap-flat", "{files}"],
+  "weakTest": "import { describe, it, expect } from \"vitest\";\nimport { parse, compile, stringify, TokenData } from \"./index.js\";\n\ndescribe(\"stringify a param followed by text\", () => {\n  it(\"should quote the name before a word character\", () => {\n    const data = new TokenData([\n      { type: \"text\", value: \"/\" },\n      { type: \"param\", name: \"id\" },\n      { type: \"text\", value: \"abc\" },\n    ]);\n    const path = stringify(data);\n    expect(path).toBe('/:\"id\"abc');\n    expect(compile(path)({ id: \"7\" })).toBe(\"/7abc\");\n  });\n\n  it(\"should round-trip a parsed path\", () => {\n    expect(stringify(parse(\"/users/:id/files/*rest\"))).toBe(\"/users/:id/files/*rest\");\n  });\n});\n",
+  "weakExt": ".spec.ts",
+  "allow": ["npm", "npx", "node", "git"],
+  "report": "We assemble routes from token lists (a prefix part and a suffix part, either of which can be an empty `{ type: 'text', value: '' }` token) and then call `stringify` to get a path string.\n\n`stringify(new TokenData([{ type: 'text', value: '/' }, { type: 'param', name: 'id' }, { type: 'text', value: '' }, { type: 'text', value: 'abc' }]))` returns `'/:idabc'`. Compiling that string with `{ id: '7' }` throws because it now wants a parameter called `idabc`, while `compile(data)({ id: '7' })` gives `'/7abc'`.\n\nExpected the same string we get when the empty token isn't there, `'/:\"id\"abc'`, so the path means the same thing as the tokens."
+}

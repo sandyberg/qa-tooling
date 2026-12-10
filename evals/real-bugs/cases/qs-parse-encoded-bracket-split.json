@@ -1,0 +1,14 @@
+{
+  "id": "qs-parse-encoded-bracket-split",
+  "skill": "unit-tests",
+  "repo": "ljharb/qs",
+  "fix": "8cda479e9bb0b0bcff8994de1927d383b01edaa2",
+  "source": ["lib"],
+  "tests": ["test"],
+  "testFile": "\\.js$",
+  "install": [["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]],
+  "run": ["npx", "tape", "{files}"],
+  "weakTest": "var test = require('tape');\nvar qs = require('../');\ntest('parses a plain value', function (t) { t.deepEqual(qs.parse('next=/search'), { next: '/search' }); t.end(); });\n",
+  "allow":["npm", "npx", "node", "git"],
+  "report": "Since upgrading qs, a redirect URL in our query string gets mangled. We build the link with `encodeURI`, so the query is `next=/search?filter%5Bname%5D=x`.\n\n`qs.parse('next=/search?filter%5Bname%5D=x')` returns `{ 'next=/search?filter': { name: 'x' } }`.\n\nExpected `{ next: '/search?filter[name]=x' }`, which is what the previous version gave us."
+}

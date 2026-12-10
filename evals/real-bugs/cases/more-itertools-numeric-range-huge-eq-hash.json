@@ -1,0 +1,53 @@
+{
+  "id": "more-itertools-numeric-range-huge-eq-hash",
+  "skill": "unit-tests",
+  "repo": "more-itertools/more-itertools",
+  "fix": "c629214760c78c0a2235e896d335cccfb3a64466",
+  "source": [
+    "more_itertools"
+  ],
+  "tests": [
+    "tests"
+  ],
+  "testFile": "\\.py$",
+  "install": [
+    [
+      "uv",
+      "venv",
+      "-q",
+      "-p",
+      "3.12",
+      ".venv"
+    ],
+    [
+      "uv",
+      "pip",
+      "install",
+      "-q",
+      "--python",
+      ".venv/bin/python",
+      "pytest"
+    ],
+    [
+      "sh",
+      "-c",
+      "rm -f .venv/bin/pytest .venv/bin/py.test"
+    ]
+  ],
+  "run": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-rfE",
+    "-p",
+    "no:cacheprovider",
+    "{files}"
+  ],
+  "weakTest": "from more_itertools import numeric_range\n\n\ndef test_numeric_range_eq_and_hash():\n    assert numeric_range(0, 10) == numeric_range(0, 10)\n    assert numeric_range(0, 10, 2) == numeric_range(0, 9, 2)\n    assert numeric_range(0, 10) != numeric_range(0, 11)\n    assert hash(numeric_range(0, 10)) == hash(range(0, 10))\n",
+  "allow": [
+    ".venv/bin/python",
+    "git"
+  ],
+  "report": "We use `numeric_range` objects as dictionary keys for ID ranges. That works for small ranges, but once the bounds get large it blows up: `hash(numeric_range(0, 10**30))` and `numeric_range(0, 10**30) == numeric_range(0, 10**30)` both raise `OverflowError: Python int too large to convert to C ssize_t`. The built-in `range(0, 10**30)` hashes and compares fine, and I expected `numeric_range` to behave the same way."
+}

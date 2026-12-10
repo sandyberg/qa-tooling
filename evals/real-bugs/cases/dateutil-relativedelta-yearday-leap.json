@@ -1,0 +1,65 @@
+{
+  "id": "dateutil-relativedelta-yearday-leap",
+  "skill": "unit-tests",
+  "repo": "dateutil/dateutil",
+  "fix": "d23ff760f8448b51579016d96f39590018445724",
+  "source": [
+    "src"
+  ],
+  "tests": [
+    "tests"
+  ],
+  "testFile": "\\.py$",
+  "install": [
+    [
+      "uv",
+      "venv",
+      "-q",
+      "-p",
+      "3.12",
+      ".venv"
+    ],
+    [
+      "uv",
+      "pip",
+      "install",
+      "-q",
+      "--python",
+      ".venv/bin/python",
+      "pytest",
+      "hypothesis",
+      "freezegun",
+      "tzdata"
+    ],
+    [
+      "uv",
+      "pip",
+      "uninstall",
+      "-q",
+      "--python",
+      ".venv/bin/python",
+      "python-dateutil"
+    ],
+    [
+      "sh",
+      "-c",
+      "echo ../../../../src > .venv/lib/python3.12/site-packages/_eval_src.pth && rm -f .venv/bin/pytest .venv/bin/py.test"
+    ]
+  ],
+  "run": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-rfE",
+    "-p",
+    "no:cacheprovider",
+    "{files}"
+  ],
+  "weakTest": "from datetime import date, timedelta\n\nfrom dateutil.relativedelta import relativedelta\n\n\ndef test_yearday_matches_ordinal_day():\n    for year in (2023, 2024):\n        first = date(year, 1, 1)\n        for n in (1, 31, 59, 60, 100, 200, 365):\n            assert first + relativedelta(yearday=n) == first + timedelta(days=n - 1)\n",
+  "allow": [
+    ".venv/bin/python",
+    "git"
+  ],
+  "report": "I'm turning day-of-year numbers into dates with `date(year, 1, 1) + relativedelta(yearday=n)` and cross-checking against `date(year, 1, 1) + timedelta(days=n - 1)`. For 2023 every day agrees. For 2024 one day doesn't: relativedelta gives `date(2024, 12, 30)` where the timedelta gives `date(2024, 12, 31)`, so two different day numbers end up on the same date. I expected the two to agree for every day of every year."
+}

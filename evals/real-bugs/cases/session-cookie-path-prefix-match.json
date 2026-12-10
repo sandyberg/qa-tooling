@@ -1,0 +1,47 @@
+{
+  "id": "session-cookie-path-prefix-match",
+  "skill": "component-tests",
+  "repo": "expressjs/session",
+  "fix": "e6509b12dea0c2911352725af99874d574c8d66c",
+  "source": [
+    "index.js",
+    "session"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.js$",
+  "install": [
+    [
+      "npm",
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ],
+    [
+      "sh",
+      "test/support/gencert.sh"
+    ]
+  ],
+  "run": [
+    "npx",
+    "mocha",
+    "--reporter",
+    "tap",
+    "--require",
+    "test/support/env",
+    "--check-leaks",
+    "--no-exit",
+    "{files}"
+  ],
+  "weakTest": "var express = require('express')\nvar request = require('supertest')\nvar session = require('../')\n\ndescribe('session() cookie.path', function () {\n  it('should set cookie under the configured path', function (done) {\n    var app = express()\n    app.use(session({ secret: 'keyboard cat', resave: false, saveUninitialized: true, cookie: { path: '/admin' } }))\n    app.use(function (req, res) { res.end('ok') })\n\n    request(app)\n      .get('/admin/users')\n      .expect(function (res) {\n        if (!/connect\\.sid=/.test(String(res.headers['set-cookie']))) throw new Error('expected session cookie')\n      })\n      .expect(200, done)\n  })\n})\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "We mount express-session with `cookie: { path: '/admin' }` (and `saveUninitialized: true`) so only the admin area gets a session. A `GET /administrator` (a separate public page) still gets a `Set-Cookie: connect.sid=...; Path=/admin` header and creates a new session every time, because the browser never sends that cookie back on `/administrator`. We expected no session and no `Set-Cookie` for paths that are outside `/admin`; `/admin` and `/admin/...` should keep working as now."
+}

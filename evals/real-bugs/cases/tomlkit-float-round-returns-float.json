@@ -1,0 +1,53 @@
+{
+  "id": "tomlkit-float-round-returns-float",
+  "skill": "unit-tests",
+  "repo": "python-poetry/tomlkit",
+  "fix": "dee4dccd45309ff68f7675edbcfb909c259a5318",
+  "source": [
+    "tomlkit"
+  ],
+  "tests": [
+    "tests"
+  ],
+  "testFile": "\\.py$",
+  "install": [
+    [
+      "uv",
+      "venv",
+      "-q",
+      "-p",
+      "3.12",
+      ".venv"
+    ],
+    [
+      "uv",
+      "pip",
+      "install",
+      "-q",
+      "--python",
+      ".venv/bin/python",
+      "pytest"
+    ],
+    [
+      "sh",
+      "-c",
+      "rm -f .venv/bin/pytest .venv/bin/py.test"
+    ]
+  ],
+  "run": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-rfE",
+    "-p",
+    "no:cacheprovider",
+    "{files}"
+  ],
+  "weakTest": "import tomlkit\n\n\ndef test_round_float_from_document():\n    doc = tomlkit.parse(\"x = 2.5\\ny = 3.25\\n\")\n    assert round(doc[\"x\"]) == 2\n    assert round(doc[\"y\"], 1) == 3.2\n",
+  "allow": [
+    ".venv/bin/python",
+    "git"
+  ],
+  "report": "Rounding a float that came from a TOML document doesn't behave like rounding a normal float. With `doc = tomlkit.parse('x = 2.5')`, `round(doc['x'])` gives back `2.0` rather than `2`, and `range(round(doc['x']))` fails with `TypeError: 'Float' object cannot be interpreted as an integer`. With a plain float, `round(2.5)` is the int `2`; I expected the same here."
+}

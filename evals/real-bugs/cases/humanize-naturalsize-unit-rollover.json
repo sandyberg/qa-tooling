@@ -1,0 +1,54 @@
+{
+  "id": "humanize-naturalsize-unit-rollover",
+  "skill": "unit-tests",
+  "repo": "python-humanize/humanize",
+  "fix": "823ad6096e1e5ba82ea876ce761fc2efebd76157",
+  "source": [
+    "src"
+  ],
+  "tests": [
+    "tests"
+  ],
+  "testFile": "\\.py$",
+  "install": [
+    [
+      "uv",
+      "venv",
+      "-q",
+      "-p",
+      "3.12",
+      ".venv"
+    ],
+    [
+      "uv",
+      "pip",
+      "install",
+      "-q",
+      "--python",
+      ".venv/bin/python",
+      "pytest",
+      "freezegun"
+    ],
+    [
+      "sh",
+      "-c",
+      "echo '__version__ = \"0.0.0\"' > src/humanize/_version.py && echo ../../../../src > .venv/lib/python3.12/site-packages/_eval_src.pth && rm -f .venv/bin/pytest .venv/bin/py.test"
+    ]
+  ],
+  "run": [
+    ".venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-rfE",
+    "-p",
+    "no:cacheprovider",
+    "{files}"
+  ],
+  "weakTest": "import humanize\n\n\ndef test_naturalsize_whole_units():\n    assert humanize.naturalsize(1_000_000) == \"1.0 MB\"\n    assert humanize.naturalsize(3000) == \"3.0 kB\"\n    assert humanize.naturalsize(1024**2, binary=True) == \"1.0 MiB\"\n",
+  "allow": [
+    ".venv/bin/python",
+    "git"
+  ],
+  "report": "`humanize.naturalsize(999999)` returns `'1000.0 kB'`. I expected `'1.0 MB'`, the same as `naturalsize(1000000)` gives; nobody writes a size as a thousand kilobytes. We see it on download sizes that are just under a megabyte or a gigabyte, and the binary mode does the same thing, e.g. `naturalsize(1024**2 - 1, binary=True)` gives `'1024.0 KiB'` instead of `'1.0 MiB'`."
+}

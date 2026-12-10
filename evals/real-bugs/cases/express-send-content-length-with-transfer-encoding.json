@@ -1,0 +1,41 @@
+{
+  "id": "express-send-content-length-with-transfer-encoding",
+  "skill": "component-tests",
+  "repo": "expressjs/express",
+  "fix": "18e5985b8a9d5e8423db0a9121f22bdaecd5b120",
+  "source": [
+    "lib"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.js$",
+  "install": [
+    [
+      "npm",
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "npx",
+    "mocha",
+    "--reporter",
+    "tap",
+    "--require",
+    "test/support/env",
+    "--check-leaks",
+    "{files}"
+  ],
+  "weakTest": "'use strict'\n\nvar express = require('../');\nvar request = require('supertest');\n\ndescribe('res.send(string)', function () {\n  it('should set Content-Length', function (done) {\n    var app = express();\n\n    app.use(function (req, res) {\n      res.send('hello');\n    });\n\n    request(app)\n      .get('/')\n      .expect('Content-Length', '5')\n      .expect(200, 'hello', done);\n  })\n})\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "One of our Express routes streams a proxied payload and sets the `Transfer-Encoding` header itself before replying, e.g. `res.set('Transfer-Encoding', 'chunked').send(body)`. A plain `GET /export` to that route comes back with both a `Transfer-Encoding: chunked` and a `Content-Length` header on the same response, and our nginx in front of it rejects the response as malformed. We expected Express to leave `Content-Length` off when the response already declares a transfer encoding, since the two must not be sent together."
+}

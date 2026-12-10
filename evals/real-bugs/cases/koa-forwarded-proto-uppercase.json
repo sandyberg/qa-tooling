@@ -1,0 +1,38 @@
+{
+  "id": "koa-forwarded-proto-uppercase",
+  "skill": "component-tests",
+  "repo": "koajs/koa",
+  "fix": "e812c8da176f4b405c4c3eb40f6b6394919155e7",
+  "source": [
+    "lib"
+  ],
+  "tests": [
+    "__tests__"
+  ],
+  "testFile": "\\.test\\.js$",
+  "weakExt": ".test.js",
+  "install": [
+    [
+      "npm",
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "weakTest": "'use strict'\n\nconst { describe, it } = require('node:test')\nconst request = require('supertest')\nconst Koa = require('../')\n\ndescribe('app.proxy with X-Forwarded-Proto', () => {\n  it('should treat the request as https', async () => {\n    const app = new Koa()\n    app.proxy = true\n    app.use(ctx => { ctx.body = ctx.protocol + ' ' + ctx.secure })\n\n    await request(app.callback())\n      .get('/')\n      .set('X-Forwarded-Proto', 'https')\n      .expect(200, 'https true')\n  })\n})\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "Our Koa app runs behind a load balancer with `app.proxy = true` and sets a cookie with `ctx.cookies.set('sid', value, { secure: true })` on login. Our balancer sends the header as `X-Forwarded-Proto: HTTPS`, and every `POST /login` through it responds 500 with \"Cannot send secure cookie over unencrypted connection\" (`ctx.protocol` also reports `HTTPS` and `ctx.secure` is false). Requests whose balancer sends `https` in lowercase work. We expected the request to be treated as secure, and the cookie set, either way."
+}

@@ -1,0 +1,40 @@
+{
+  "id": "dayjs-format-unsupported-year-token",
+  "skill": "unit-tests",
+  "repo": "iamkun/dayjs",
+  "fix": "8fda602beac5abbc64230ddc49085aa532320f26",
+  "source": [
+    "src"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.test\\.js$",
+  "install": [
+    [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "npx",
+    "jest",
+    "--coverage=false",
+    "--colors=false",
+    "{files}"
+  ],
+  "failPattern": "^\\s+● (.+?)\\s*$",
+  "weakTest": "import dayjs from '../src'\n\nit('Format year tokens', () => {\n  const d = dayjs('2026-03-16T10:20:30')\n  expect(d.format('YYYY')).toBe('2026')\n  expect(d.format('YY')).toBe('26')\n  expect(d.format('[Y] YYYY')).toBe('Y 2026')\n})\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "We let users type their own display format and pass it to `format`. When the string has a single `Y` or three in a row, the output has our UTC offset in it instead.\n\nIn a process running at UTC-7, `dayjs('2026-03-16T10:20:30').format('Y')` returns `'-0700'` and `.format('YYY')` returns `'-0700'` too.\n\nExpected letters that aren't a supported token to be left as they are, the way other unknown letters are: `'Y'` for the first, and `'26Y'` (the `YY` year followed by a literal `Y`) for the second.",
+  "weakExt": ".test.js"
+}

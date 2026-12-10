@@ -1,0 +1,40 @@
+{
+  "id": "router-mounted-url-rewrite-restore",
+  "skill": "component-tests",
+  "repo": "pillarjs/router",
+  "fix": "af3135dcd7897eee7a02e316bf3fa52edcaeea7f",
+  "source": [
+    "index.js",
+    "lib"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.js$",
+  "install": [
+    [
+      "npm",
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "npx",
+    "mocha",
+    "--reporter",
+    "tap",
+    "--check-leaks",
+    "{files}"
+  ],
+  "weakTest": "const { it, describe } = require('mocha')\nconst Router = require('..')\nconst utils = require('./support/utils')\n\ndescribe('Router mounted rewrite', function () {\n  it('should restore a rewritten url under the mount path', function (done) {\n    const router = new Router()\n    const server = utils.createServer(router)\n\n    router.use('/foo', function (req, res, next) {\n      req.url = '/bar'\n      next()\n    })\n    router.use(function (req, res) {\n      res.statusCode = 200\n      res.end('saw ' + req.method + ' ' + req.url)\n    })\n\n    utils.request(server)\n      .get('/foo/baz')\n      .expect(200, 'saw GET /foo/bar', done)\n  })\n})\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "Our app has a `router.use('/docs', fn)` middleware that rewrites `req.url = '/index'` and calls `next()`, followed by a catch-all `router.use(handler)` that serves pages based on `req.url`. A request to `GET /docs/guide` works, but a request to exactly `GET /docs` makes the catch-all see `req.url` as `/docsindex` and it responds 404. We expected the later handler to see `/docs/index`, the same way it does for other paths under the mount."
+}

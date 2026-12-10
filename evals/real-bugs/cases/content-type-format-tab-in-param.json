@@ -1,0 +1,15 @@
+{
+  "id": "content-type-format-tab-in-param",
+  "skill": "unit-tests",
+  "repo": "jshttp/content-type",
+  "fix": "3817c1a331bc95aa00dcddbe824b24b1dbc6f9d4",
+  "source": ["src/index.ts"],
+  "tests": ["src", ":(exclude)src/index.ts"],
+  "testFile": "\\.spec\\.ts$",
+  "install": [["npm", "install", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]],
+  "run": ["npx", "vitest", "run", "--reporter=tap-flat", "{files}"],
+  "weakTest": "import { describe, it, assert } from \"vitest\";\nimport { format } from \"./index\";\n\ndescribe(\"format(obj) quoting\", function () {\n  it(\"should quote parameter value with a space\", function () {\n    const str = format({ type: \"text/plain\", parameters: { title: \"Q1 Report\" } });\n    assert.strictEqual(str, 'text/plain; title=\"Q1 Report\"');\n  });\n});\n",
+  "weakExt": ".spec.ts",
+  "allow": ["npm", "npx", "node", "git"],
+  "report": "We build `Content-Type` headers with `format`, and one of our parameter values comes from a spreadsheet cell that contains a tab.\n\n`format({ type: 'text/plain', parameters: { title: 'Q1\\tReport' } })` throws `TypeError: Invalid parameter value: Q1\\tReport`. The same value with a space instead of the tab works and comes back quoted.\n\nA tab is allowed inside a quoted string in this header, so I expected `'text/plain; title=\"Q1\\tReport\"'`."
+}

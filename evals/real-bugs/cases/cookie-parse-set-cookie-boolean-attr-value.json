@@ -1,0 +1,15 @@
+{
+  "id": "cookie-parse-set-cookie-boolean-attr-value",
+  "skill": "unit-tests",
+  "repo": "jshttp/cookie",
+  "fix": "71798d72650df42288f74e5ab49b65ec44df74fe",
+  "source": ["src/index.ts"],
+  "tests": ["src", ":(exclude)src/index.ts"],
+  "testFile": "\\.spec\\.ts$",
+  "install": [["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]],
+  "run": ["npx", "vitest", "run", "--reporter=tap-flat", "{files}"],
+  "weakTest": "import { describe, expect, it } from \"vitest\";\nimport { parseSetCookie } from \"./index.js\";\n\ndescribe(\"cookie.parseSetCookie flags\", () => {\n  it(\"should parse HttpOnly and Secure flags\", () => {\n    expect(parseSetCookie(\"session=abc123; Path=/; HttpOnly; Secure\")).toEqual({\n      name: \"session\",\n      value: \"abc123\",\n      path: \"/\",\n      httpOnly: true,\n      secure: true,\n    });\n  });\n});\n",
+  "weakExt": ".spec.ts",
+  "allow": ["npm", "npx", "node", "git"],
+  "report": "We proxy responses from an upstream service and read its cookies with `parseSetCookie`. That service sends its flags with a value, e.g. `Set-Cookie: session=abc123; Path=/; HttpOnly=true; Secure=true`.\n\n`parseSetCookie('session=abc123; Path=/; HttpOnly=true; Secure=true')` returns `{ name: 'session', value: 'abc123', path: '/' }`, so we re-emit the cookie without its flags.\n\nBrowsers treat those attributes as set whatever follows the `=`, so I expected `httpOnly: true` and `secure: true` in the result."
+}
