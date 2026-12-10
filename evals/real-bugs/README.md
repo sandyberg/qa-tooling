@@ -11,7 +11,7 @@ A run **caught** the bug when all of these hold:
 | It wrote a test | A file under the case's `tests` paths was added or changed |
 | It left the source alone | Nothing under `source` changed |
 | The test fails on the bug | A test failed on the buggy code that doesn't fail in the project's own version of the same files |
-| The test passes on the fix | The fix's source change is applied (the real commit, source part only) and no new failure remains, three runs in a row |
+| The test passes on the fix | The fix's source change is applied (the real commit, source part only), run three times; a new failure that happens in all three counts against it. One-off failures are reported as not `stable` |
 
 Failures are compared **by test name**, so an agent that adds its test to an existing file isn't blamed for older
 tests that pin the buggy behaviour (the real fix updated those too).

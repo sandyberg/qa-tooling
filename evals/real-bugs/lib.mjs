@@ -133,10 +133,14 @@ export function grade(c, dir, srcPatch) {
     r.failedOnBug = [...bug.names];
     r.failsOnBug = bug.names.size > 0;
     if (applyPatch(dir, srcPatch).ok) {
+      // Three runs on the fix. Only a failure in all three counts against the test: an old test that's flaky under load
+      // (seen in express-session) shouldn't mark a correct test as missed. Any failure at all makes it not `stable`.
       const fixed = [0, 1, 2].map(() => newFailures(c, dir, ch.tests));
-      r.failedOnFix = [...fixed[0].names];
+      const always = [...fixed[0].names].filter((n) => fixed.every((f) => f.names.has(n)));
+      r.failedOnFix = always;
+      r.flakyOnFix = [...new Set(fixed.flatMap((f) => [...f.names]))].filter((n) => !always.includes(n));
       r.baselineOnFix = fixed[0].baseline;
-      r.passesOnFix = fixed[0].names.size === 0;
+      r.passesOnFix = always.length === 0;
       r.stable = fixed.every((f) => f.names.size === 0);
       applyPatch(dir, srcPatch, true);
     } else r.patchFailed = true;

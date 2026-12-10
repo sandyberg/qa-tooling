@@ -49,5 +49,5 @@
     ".venv/bin/python",
     "git"
   ],
-  "report": "Rounding a float that came from a TOML document doesn't behave like rounding a normal float. With `doc = tomlkit.parse('x = 2.5')`, `round(doc['x'])` gives back `2.0` rather than `2`, and `range(round(doc['x']))` fails with `TypeError: 'Float' object cannot be interpreted as an integer`. With a plain float, `round(2.5)` is the int `2`; I expected the same here."
+  "report": "Rounding a float that came from a TOML document doesn't behave like rounding a normal float. With `doc = tomlkit.parse('x = 2.5')`, `round(doc['x'])` gives back `2.0` rather than `2`, and `range(round(doc['x']))` fails with `TypeError: 'Float' object cannot be interpreted as an integer`. With a plain float, `round(2.5)` gives an integer. I expected an integer here too: tomlkit's own integer item would be fine, as long as it is an int I can use anywhere an int works."
 }
