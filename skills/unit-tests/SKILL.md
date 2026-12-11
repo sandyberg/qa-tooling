@@ -1,93 +1,129 @@
 ---
 name: unit-tests
-description: Write or review unit tests that would catch a bug, not just raise coverage - expected values from the spec, never from the code under test; one exact assertion per behaviour; and a required break-it check that proves each new test fails when the line it protects is broken. Use when asked to write, add, fix or review unit tests, to cover a function or a change with tests, or to write the failing test for a bug. Works with any runner (vitest, jest, node:test, pytest, xUnit/NUnit, go test).
+description: Write or review unit tests that would catch a bug, not just raise coverage - expected values from the spec, never from the code under test; boundaries on both sides of every limit; property-based tests where the spec states a rule that must always hold (round-trips, "same as", invariants); and a quick scripted break-it check that proves each new test can fail and always restores the code. Use when asked to write, add, fix or review unit tests, to cover a function or a change with tests, to reproduce or prove a reported bug with a failing test, or to turn an issue or bug report into a test. Works with any runner (vitest, jest, node:test, tape, mocha, pytest, xUnit/NUnit, go test).
 ---
 
 # unit-tests
 
 A unit test earns its place only if it **would fail when the behaviour it names breaks**. Coverage is a side effect,
-never the goal. Every new test is proven with a break-it check before it's done.
+never the goal. Every new test is proven able to fail before it's done, and the code is left exactly as it was.
 
 ## Write mode
 
 ### 1. Find the spec before reading the implementation closely
 
-Get the expected behaviour from the ticket, the acceptance criteria, the PR description, docs, or the user. Quote it.
-**Expected values come from the spec, never from the code under test.** If you work out an expected value by running
-or reading the implementation, the test can only prove the code does what it does. Where the spec is silent, ask, or
-write down the behaviour you're assuming as an open question in your report; don't guess silently.
+Get the expected behaviour from the bug report, ticket, acceptance criteria, PR description, docs or the user. Quote
+it. **Expected values come from the spec, never from the code under test.** A value worked out by running or reading
+the implementation can only prove the code does what it does: such tests "act like a checksum" and catch nothing.
+Where the spec is silent, write the assumption down as an open question; don't assert it as if the spec said it.
 
-When the spec and the code disagree, write the test for the spec. It will fail: report it as a **mismatch** (quote
-both, with the file and line) and don't change the expected value to make it pass. Don't fix the code unless asked.
+When a new test fails, decide which side is wrong **before touching the test**. If the spec says so, keep the test,
+report a **mismatch** (quote both, with file and line) and leave the code alone. Never change an expected value to the
+code's output to get green, and never edit or delete existing tests to make yours pass.
 
 ### 2. Fit the repo
 
-Find the runner and conventions: where tests live, file naming, assertion style, helpers and fixtures. Read two or
-three neighbouring tests and match them. Put new tests next to the ones for the same unit. Use the repo's command to
-run one file or one test:
+Find the runner and conventions: where tests live, file naming, assertion style, helpers, fixtures, any rule about
+which test files may exist (some repos check that each test file maps to a source file). Read two or three
+neighbouring tests and match them. Add to the existing file for the unit when there is one. Run one file or test:
 
 | Runner | Run one test |
 |---|---|
 | node:test | `node --test path/to/file.test.mjs --test-name-pattern "name"` |
 | vitest | `npx vitest run path/to/file -t "name"` |
 | jest | `npx jest path/to/file -t "name"` |
-| pytest | `pytest path/to/test_file.py -k name` |
+| tape | `npx tape path/to/file.js` |
+| mocha | `npx mocha path/to/file.js -g "name"` |
+| pytest | `python -m pytest path/to/test_file.py -k name` |
 | .NET (xUnit/NUnit) | `dotnet test --filter "FullyQualifiedName~Name"` |
 | go | `go test ./pkg/... -run TestName` |
 
 ### 3. Choose the cases
 
-For the behaviour in front of you:
+Bugs cluster at edges and in combinations, not in the middle of the happy path. For the behaviour in front of you:
 
-- the main case, with exact values from the spec
-- **boundaries** the spec names: just under, exactly at, just over ("$50 or more" means 49.99, 50.00, 50.01)
-- empty, missing and malformed input, where the unit can receive them
-- each error the spec names, with its exact message or type
-- for a bug: the input from the report
+- **Partitions**: each kind of valid input the spec distinguishes, and each kind of invalid one (empty, missing,
+  wrong type, malformed), where the unit can receive it.
+- **Every boundary, from both sides**: at the limit, just below and just above it. That includes limits the spec only
+  implies: the first and last item, the last day of a year or month (and of a leap year), the value just under a unit
+  change (999 999 bytes before 1 MB), the lowest version in a range including its prereleases, the maximum size of a
+  number, an empty string or list. A test only in the middle of a range ("1.2.5" for "~1.2") can't see a wrong bound.
+- **Options and their combinations**: each option the spec names, alone and combined with the inputs above. Bugs
+  often need one option plus one unusual input.
+- **Rules that must always hold** (see 4): when the spec says "A is the same as B", "parse(stringify(x)) gives back x",
+  "behaves like the built-in", "never returns more than n", test the rule across many inputs, not one example.
+- Each error the spec names, with its exact type and message.
+- For a bug report: the exact input from the report first, then its neighbours (the same input under the other
+  options or modes the report mentions).
 
-Skip tests of the language or framework, trivial getters, and constants. Fewer sharp tests beat many loose ones.
+Skip tests of the language or framework, trivial getters and constants.
 
 ### 4. Write each test
 
 - **One behaviour per test**, named for the behaviour and the expected result: `shipping is free at exactly $50.00`.
-- **Assert the exact outcome**: `equal(shipping(50), 0)`, `deepEqual(result, { ok: false, message: "..." })`, the exact
-  error type and message. Not `ok(result)`, not "doesn't throw", not `length > 0` when the length is known.
-- **Write expected values as literals** from the spec (`"$55.98"`, `0`, `"Invalid email or password."`). Don't
-  compute them with the same formula, constant or helper the code uses: if the code's constant is wrong, a test that
-  reads it is wrong in the same way. Reference a constant only when the spec itself defines the value by that name.
-- **Money and decimals**: assert what the user sees (the formatted string) or compare with an explicit tolerance;
-  `49.99 + 24.99` as an expected value bakes floating-point error into the test.
-- **Fake only true boundaries**: time, randomness, network, filesystem. Fix them to known values. Never mock the unit
-  under test or its own internal helpers.
-- No conditionals or loops that could skip the assertion. A snapshot is never the only assertion.
+- **Assert the exact outcome**: `equal(shipping(50), 0)`, `deepEqual(result, { ok: false, message: "..." })`, the
+  exact error type and message. Not `ok(result)`, not "doesn't throw", not `length > 0` when the length is known.
+- **Expected values are literals from the spec** (`"$55.98"`, `0`, `"1.0 MB"`). Don't compute them with the formula,
+  constant or helper the code uses; if that's wrong, the test is wrong in the same way.
+- **Types matter when the spec says so**: if the spec says "returns an integer", check it's an int (or an instance of
+  the type the spec allows), not only `== 2` (`2.0 == 2` passes on the bug).
+- **Money and decimals**: assert what the user sees (the formatted string) or compare with an explicit tolerance.
+- **Fake only true boundaries**: time, randomness, network, filesystem, the time zone. Fix them to known values. Never
+  mock the unit under test or its own helpers.
+- No conditionals or loops that could skip an assertion. A snapshot is never the only assertion.
+
+**Rules that must always hold: property-based tests.** When the spec states a rule rather than an example, check the
+rule against generated inputs. The strongest properties, in order:
+
+1. **Against a reference or model**: a documented equivalence ("`~1.2` is the same as `1.2.x`"), the built-in it
+   mirrors (`range`, `round`, `URLSearchParams`), or a simpler slow version you can write from the spec.
+2. **Round-trip / metamorphic**: `parse(stringify(x))` equals `x`; adding a day then subtracting it returns the date;
+   scaling an input scales the output.
+3. **Invariants**: output sorted, never longer than n, always within the bounds. Weakest alone; pair with 1 or 2.
+
+Use the repo's property-testing library if it has one (fast-check, Hypothesis, jqwik, FsCheck, gopter, `testing/quick`)
+and keep its defaults (around 100 examples, a fixed or printed seed, shrinking on). Don't add a dependency without
+asking: without one, loop over a deterministic table that sweeps the space and includes every boundary from step 3
+(each version from `1.2.0-0` to `1.3.0`, every day of 2023 and 2024, sizes 10^k - 1, 10^k and 10^k + 1). Keep a plain
+example test for each bug you've seen, so it stays pinned whatever the generator picks.
 
 ### 5. Run them
 
 Run the new tests. A test of existing, correct behaviour must pass. A test for a bug (or a mismatch) must fail, and
 fail for the reported reason: read the failure message, don't just see red.
 
-### 6. Break-it check (required)
+### 6. Break-it check (required, quick, always restores)
 
-For **each** new test, prove it can fail:
+Prove each new test can fail by breaking the line it protects and watching it go red. Keep it cheap:
 
-1. Make the smallest change to the line the test protects that breaks the behaviour the way a real bug would: flip a
-   comparison (`>=` to `>`), shift a boundary, drop a rounding or formatting call, return early, change a message.
-2. Run that test and confirm it **fails** with a message that points at the behaviour.
-3. Undo the change exactly. Run `git diff` on the file to confirm it matches its state before the check. Never use
-   `git checkout` or `git stash` on a file that already had uncommitted changes; reverse your own edit instead.
+- **Use a mutation tool if the repo has one** (Stryker, mutmut, PIT, cosmic-ray), scoped to the changed function or
+  lines and the new tests only. A surviving mutant means a test needs a sharper assertion or a new case.
+- **Otherwise, one scripted step per change**, in the repo's own language, that saves the file, breaks one line, runs
+  the tests and restores the file in a `finally`, then confirms the restore. For example:
 
-Make the changes with your edit tool, one at a time; don't write helper scripts or files outside the repo for this.
+  ```
+  node -e 'const fs=require("fs"),{execSync}=require("child_process");const f="lib/parse.js",s=fs.readFileSync(f,"utf8");try{fs.writeFileSync(f,s.replace("a >= b","a > b"));try{execSync("npx tape test/parse.js",{stdio:"pipe"});console.log("STILL PASSES")}catch{console.log("FAILS (good)")}}finally{fs.writeFileSync(f,s)}'
+  ```
 
-A test that still passes with the line broken is not done: strengthen its assertion, or delete it. For a test that
-must fail today (a bug or a mismatch), the check runs the other way: apply the fix or the spec's value, confirm the
-test passes, then undo.
+  The Python version uses `try`/`finally` with `pathlib.Path.read_text`/`write_text` and `subprocess.run`.
+- **Budget**: one to three breaks per behaviour, aimed at the line each test protects (flip a comparison, shift a
+  bound by one, drop a rounding or formatting call, return early, change a message). Several breaks can run in one
+  script. Don't break every line of the file.
+- **Before you report**, run `git status` / `git diff` on the source files: they must show none of your changes. If
+  they do, restore them from your saved copy (or reverse your edit); never `git checkout`/`git stash` a file that had
+  changes before you started.
+
+A test that still passes with its line broken isn't done: sharpen its assertion, add the missing case, or delete it.
+For a test that must fail today (a bug or a mismatch), the check runs the other way: apply the spec's value or the fix
+in the same scripted, self-restoring way, confirm the test passes, and let the script put the code back.
 
 ### 7. Report
 
 - the tests added (file and name) and what each proves, with its expected value and where that value came from
+- property tests: the rule, the generator or table, and the number of examples
 - the break-it table: | Test | Change made | Failed? |
 - mismatches between the spec and the code, and open questions
-- the command to run them
+- the command to run them, and confirmation that the source is unchanged
 
 ## Review mode
 
@@ -97,9 +133,12 @@ When asked to review existing tests, check each one: **could it fail?** Flag, wi
 - assertions that are truthy-only, "doesn't throw", or a snapshot alone
 - the unit under test (or its internals) mocked
 - no assertion, or an assertion inside a branch, loop or `catch` that may not run
+- boundaries tested on one side only, or only mid-range values for a range
+- a documented rule ("same as", round-trip) checked with a single example
 - several behaviours in one test, so a failure doesn't say what broke
 - floating-point values compared exactly when the spec talks in rounded money
-- tests of the framework or of constants
 
-Run the break-it check on the most important ones and report the results in the same table. Suggest the stronger
-assertion for each weak test; rewrite them only if asked.
+Run the break-it check (step 6) on the most important ones and report the results in the same table. Suggest the
+stronger assertion or missing case for each weak test; rewrite them only if asked.
+
+Background and sources: `docs/research/unit-tests.md` in the qa-tooling repo.
