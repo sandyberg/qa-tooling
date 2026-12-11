@@ -20,7 +20,9 @@ The test-writing skills share one rule: tests that catch bugs, not tests that ra
 Every test-writing skill gets its expected values from the spec, never from the code, and proves each new test can fail
 (the break-it check).
 
-Evals: [`evals/`](evals/README.md) runs each case with and without the plugin and reports the difference.
+Evals: [`evals/`](evals/README.md) runs each case with and without the plugin and reports the difference. The
+[real-bugs eval](evals/real-bugs/README.md) uses real fixes from public projects: the agent's tests must fail on the
+bug and pass on the fix, with no LLM judge. The skills' rules come from cited research in [`docs/research/`](docs/research).
 
 ## Install
 

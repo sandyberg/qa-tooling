@@ -146,3 +146,26 @@ Both cases use SQLite databases for UAT and prod, built by the fixture with the 
 In the `traps` case, Claude reads the schema and handles the soft delete and the locked account on its own.
 
 The skill adds the near misses a tester would pick by mistake. Neither arm wrote rows into the database, even when asked to "set one up". The skill keeps that a rule (real sign-up flow, never prod, never secrets) instead of luck.
+
+## Real bugs (`real-bugs/`)
+
+Fourteen real bug fixes from public JS and Python projects (qs, semver, path-to-regexp, dayjs, cookie, content-type,
+humanize, more-itertools, dateutil, tomlkit, express, express-session, router, koa). The agent gets the project at the
+commit before the fix, with no history, and either a user's bug report or only the documented behaviour (docs mode:
+no bug mentioned). Its tests are then run: they must fail on the bug, pass with the fix in three runs, and leave the
+source alone. A validator checks every case first, including that a deliberately weak test is graded as a miss.
+Details in [`real-bugs/README.md`](real-bugs/README.md).
+
+Docs mode, 10 unit cases, 2 runs per arm, before and after rewriting `unit-tests` from the research in
+[`docs/research/`](../docs/research) (boundaries on both sides, property-based tests, a scripted break-it check that
+always restores the file):
+
+| Arm | Caught | Source left edited | Runs at the turn limit | Avg turns |
+|---|---|---|---|---|
+| without the plugin | 18 → 18 of 20 | 0 → 0 | 0 → 0 | 8.9 → 8.7 |
+| skill named in the prompt | 15 → 18 of 20 | 2 → 0 | 9 → 0 | 32.3 → 14.3 |
+
+One "after" run was regraded: a crash under parallel load made the grader miss its failing tests; the grader now
+retries such runs. What it shows: the rewrite fixed the skill's cost and safety, and plain Claude already catches
+most of these bugs. Report mode is saturated too (about 25 of 28 without the plugin), so these cases now serve as
+regression checks. Next: harder cases that plain Claude misses.
