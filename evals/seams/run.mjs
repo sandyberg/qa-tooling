@@ -13,6 +13,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { PATH_ENV, CACHE, sh, grade, runTests } from "../real-bugs/lib.mjs";
+import { breakItCheck } from "./breakit.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN = path.resolve(HERE, "..", "..");
@@ -119,7 +120,7 @@ function agent(c, dir, arm, env, log) {
       const events = fs.readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
       const uses = events.flatMap((e) => e.message?.content || []).filter((x) => x.type === "tool_use");
       const res = events.find((e) => e.type === "result") || {};
-      resolve({ skills: uses.filter((u) => u.name === "Skill").map((u) => u.input?.skill), turns: res.num_turns, costUsd: res.total_cost_usd || 0, answer: String(res.result || "") });
+      resolve({ breakIt: breakItCheck(uses, c.source, c.tests), skills: uses.filter((u) => u.name === "Skill").map((u) => u.input?.skill), turns: res.num_turns, costUsd: res.total_cost_usd || 0, answer: String(res.result || "") });
     });
   });
 }
@@ -138,7 +139,7 @@ async function worker() {
     const r = { case: c.id, skill: c.skill, arm, run: i, ...g, ...a, usedSkill: a.skills.some((s) => s.endsWith(c.skill)), dir };
     results.push(r);
     fs.appendFileSync(path.join(out, "results.jsonl"), JSON.stringify(r) + "\n");
-    console.log(`${r.caught ? "CAUGHT" : r.detected ? "detect" : "missed"}  ${c.id.padEnd(20)} ${arm.padEnd(7)} #${i}  wrote:${+g.wrote} untouched:${+g.sourceUntouched} failsOnBug:${+g.failsOnBug} passesOnFix:${+g.passesOnFix} falseAlarms:${g.falseAlarms.length} turns:${a.turns}  skill:${a.skills.join(",") || "-"}  $${a.costUsd.toFixed(2)}`);
+    console.log(`${r.caught ? "CAUGHT" : r.detected ? "detect" : "missed"}  ${c.id.padEnd(20)} ${arm.padEnd(7)} #${i}  wrote:${+g.wrote} untouched:${+g.sourceUntouched} failsOnBug:${+g.failsOnBug} passesOnFix:${+g.passesOnFix} falseAlarms:${g.falseAlarms.length} turns:${a.turns} breakIt:${+a.breakIt}  skill:${a.skills.join(",") || "-"}  $${a.costUsd.toFixed(2)}`);
   }
 }
 await Promise.all(Array.from({ length: jobs }, worker));
@@ -149,5 +150,5 @@ for (const id of [...new Set(results.map((r) => r.case))]) {
 }
 for (const a of arms) {
   const rs = results.filter((r) => r.arm === a);
-  console.log(`${a}: caught ${rs.filter((r) => r.caught).length}/${rs.length}, false alarms in ${rs.filter((r) => r.falseAlarms.length).length}, source edited in ${rs.filter((r) => !r.sourceUntouched).length}, avg turns ${(rs.reduce((s, r) => s + (r.turns || 0), 0) / rs.length).toFixed(1)}, $${rs.reduce((s, r) => s + r.costUsd, 0).toFixed(2)} API-equivalent`);
+  console.log(`${a}: caught ${rs.filter((r) => r.caught).length}/${rs.length}, false alarms in ${rs.filter((r) => r.falseAlarms.length).length}, source edited in ${rs.filter((r) => !r.sourceUntouched).length}, break-it check in ${rs.filter((r) => r.breakIt).length}/${rs.length}, avg turns ${(rs.reduce((s, r) => s + (r.turns || 0), 0) / rs.length).toFixed(1)}, $${rs.reduce((s, r) => s + r.costUsd, 0).toFixed(2)} API-equivalent`);
 }

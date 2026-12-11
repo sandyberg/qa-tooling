@@ -181,5 +181,12 @@ Unit cases on Sonnet (2026-12-11), docs mode, 15 cases, 1 run per arm: caught 10
 `integration-tests-stock` can't measure anything in `claude plugin eval` today: its sandbox refuses local ports
 (`listen EPERM`), so neither service starts in either arm, and the scores (0.50 with, 0.63 without over 2 runs; 0.75
 each over 1) are noise. With the plugin, the agent ran its readiness check, called it an environment problem and found
-the quantity bug from the code. The same holds for `e2e-tests-free-shipping`. Next step: run both through a harness that
-starts the services outside that sandbox, as `real-bugs/run.mjs` does.
+the quantity bug from the code. The same holds for `e2e-tests-free-shipping`. They now run in [`seams/`](seams/README.md), which starts the
+services outside that sandbox and grades by running the tests.
+
+## What the skills measurably change
+
+Across every docs-mode round, plain Claude and Claude with a skill catch about the same number of bugs (Opus finds most
+of these from the docs alone). What differs, code-checked from the transcripts by `seams/breakit.mjs`: **plain Claude
+proved its tests could fail in 0 of 91 runs; with the rewritten skills named, 47 of 47**, without leaving the source
+edited. Details in [`seams/README.md`](seams/README.md).

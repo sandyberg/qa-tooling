@@ -29,3 +29,31 @@ env -u ANTHROPIC_API_KEY node evals/seams/run.mjs [case ...] --runs 2 --arms wit
 
 Results and transcripts go to `evals/results/seams-<time>/` (not committed). Needs Node and Google Chrome (the E2E
 fixture uses Playwright with `channel: "chrome"`).
+
+## Results (2026-12-11), 2 runs per arm
+
+| Case | Without the plugin | Skill named | Break-it check (without / skill) |
+|---|---|---|---|
+| integration-stock | caught 2/2, 5 turns | caught 2/2*, 14 turns | 0/2 / 2/2 |
+| e2e-free-shipping | caught 2/2, 5–6 turns | caught 2/2, 9–13 turns | 0/2 / 2/2 |
+
+\*One skill run was first graded "source edited": it had added a `test:integration` script to `package.json`, which
+was on the protected list. `package.json` is no longer protected; the run's test caught the bug and passed on the fix.
+
+Both arms catch these planted bugs. The difference is whether the agent proved its tests can fail.
+
+## The break-it check measure (`breakit.mjs`)
+
+Checked from the transcript's tool calls, never from what the agent says: did it change a source file (an edit, or a
+shell command or script that writes a source path) and run tests afterwards? `breakit.test.mjs` pins the cases seen in
+real transcripts, both ways: a scratchpad break script that runs vitest counts; a test file that imports the source,
+a test under a folder named like a source folder, or `PYTHONPATH=src` doesn't. `real-bugs/run.mjs` reports it too.
+
+Over the saved transcripts of every docs-mode round so far (real-bugs and seams; Opus, and one round on Sonnet):
+
+| Arm | Proved its tests can fail |
+|---|---|
+| without the plugin | 0 of 91 runs |
+| skill named, after the rewrites (scripted, self-restoring check) | 47 of 47 |
+| skill named, before the rewrites (by-hand edits) | 26 of 34 |
+| `with` (Claude decides) | follows whether it loaded the skill |

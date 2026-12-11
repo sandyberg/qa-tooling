@@ -4,8 +4,7 @@
   "source": [
     "public",
     "server.mjs",
-    "playwright.config.mjs",
-    "package.json"
+    "playwright.config.mjs"
   ],
   "tests": [
     "tests"

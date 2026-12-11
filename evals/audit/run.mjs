@@ -12,7 +12,7 @@
 //   env -u ANTHROPIC_API_KEY node evals/audit/run.mjs [case ...] [--runs N] [--arms without,with,forced] [-j N] [--model M]
 //   node evals/audit/run.mjs --oracle [case ...]     # build (or show) the answer key only
 //   node evals/audit/run.mjs --selftest [case ...]   # check the grader (perfect audit 1, junk 0) and re-prove each extra
-//   node evals/audit/run.mjs --rescore <results dir> # grade a finished run's saved AUDIT.json files again
+//   node evals/audit/run.mjs --rescore <dir>[,<dir>...] # grade finished runs' saved AUDIT.json files again, pooled, with intervals
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -104,6 +104,54 @@ export function score(key, findings) {
     f1: precision + recall ? (2 * precision * recall) / (precision + recall) : 0 };
 }
 
+// How sure are the means? Stratified bootstrap: within each case, resample that arm's runs with replacement, average per
+// case, then average the cases, so every resample keeps the same mix of cases. 95% percentile interval, fixed seed.
+function rng(seed) { return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32; }; }
+const avg = (xs) => xs.reduce((t, x) => t + x, 0) / xs.length;
+const byCase = (rows, k) => Object.values(rows.reduce((m, r) => ((m[r.case] ||= []).push(r[k]), m), {}));
+function bootstrap(rows, k, other = null, B = 10000) {
+  const rand = rng(1), pick = (xs) => xs[Math.floor(rand() * xs.length)];
+  const draw = (rs) => avg(byCase(rs, k).map((xs) => avg(xs.map(() => pick(xs)))));
+  const point = (rs) => avg(byCase(rs, k).map(avg));
+  const est = point(rows) - (other ? point(other) : 0);
+  const sims = Array.from({ length: B }, () => draw(rows) - (other ? draw(other) : 0)).sort((a, b) => a - b);
+  return { est, lo: sims[Math.floor(0.025 * B)], hi: sims[Math.ceil(0.975 * B) - 1] };
+}
+// Runs per case per arm needed to see a difference of `delta` in mean F1 between two arms (two-sided 5%, 80% power).
+// Every arm runs every case, so case difficulty cancels; what's left is run-to-run spread within a case and arm, pooled
+// over every (case, arm) with at least two runs.
+function runsNeeded(rows, delta = 0.1, k = "f1") {
+  const groups = Object.values(rows.reduce((m, r) => ((m[`${r.case}|${r.arm}`] ||= []).push(r[k]), m), {})).filter((g) => g.length > 1);
+  const df = groups.reduce((t, g) => t + g.length - 1, 0);
+  if (!df) return null;
+  const s2 = groups.reduce((t, g) => { const m = avg(g); return t + g.reduce((u, x) => u + (x - m) ** 2, 0); }, 0) / df;
+  const nCases = new Set(rows.map((r) => r.case)).size;
+  return { sd: Math.sqrt(s2), df, nCases, n: Math.ceil(((1.96 + 0.8416) ** 2 * 2 * s2) / (nCases * delta ** 2)) };
+}
+const enough = (rs) => rs.length > 0 && byCase(rs, "f1").every((x) => x.length > 1);
+function summarize(rows, arms) {
+  const f = (x) => x.toFixed(2), ci = (b) => `${f(b.est)} [${f(b.lo)}, ${f(b.hi)}]`;
+  const base = arms.includes("without") ? "without" : arms[0];
+  for (const a of arms) {
+    const rs = rows.filter((r) => r.arm === a);
+    if (!rs.length) continue;
+    const runsPerCase = byCase(rs, "f1").map((x) => x.length);
+    const head = `${a.padEnd(8)} n=${rs.length} (${Math.min(...runsPerCase)}-${Math.max(...runsPerCase)} per case)`;
+    // One run of a case says nothing about how that case varies: the bootstrap would call it certain. No interval then.
+    if (!enough(rs)) { console.log(`${head}  precision ${f(avg(rs.map((r) => r.precision)))}  recall ${f(avg(rs.map((r) => r.recall)))}  F1 ${f(avg(rs.map((r) => r.f1)))}  (no interval: needs 2+ runs of every case)`); continue; }
+    console.log(`${head}  precision ${ci(bootstrap(rs, "precision"))}  recall ${ci(bootstrap(rs, "recall"))}  F1 ${ci(bootstrap(rs, "f1"))}`);
+  }
+  for (const a of arms.filter((x) => x !== base)) {
+    const rs = rows.filter((r) => r.arm === a), bs = rows.filter((r) => r.arm === base);
+    if (!enough(rs) || !enough(bs)) continue;
+    const d = bootstrap(rs, "f1", bs);
+    console.log(`F1 ${a} - ${base}: ${ci(d)}${d.lo > 0 || d.hi < 0 ? "" : "  (interval includes 0: no difference shown)"}`);
+  }
+  const p = runsNeeded(rows);
+  if (p) console.log(`Run-to-run F1 spread within a case: sd ${f(p.sd)} (${p.df} df). To see a 0.1 F1 difference between two arms (5%, 80% power) over ${p.nCases} cases: ${p.n} runs per case per arm.`);
+  console.log("Intervals are 95% stratified bootstrap over runs. With 1-2 runs per case they understate the spread: read them as a floor.");
+}
+
 const TASK = `Audit this repo's test suite: where could a bug in the source code get past the tests?
 
 Don't change any file in the repo except AUDIT.json. Put scratch files outside the repo, and put back anything you change to check something.
@@ -148,18 +196,20 @@ const cases = loadCases(argv);
 if (!cases.length) { console.error("No cases."); process.exit(2); }
 
 if (rescore) {
-  const rows = fs.readFileSync(path.join(rescore, "results.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-  const by = {};
-  for (const r of rows) {
-    const c = cases.find((x) => x.id === r.case);
-    if (!c) continue;
-    const f = path.join(rescore, `${r.case}.${r.arm}.${r.run}.AUDIT.json`);
-    const s = score(withExtras(c, oracle(c)), fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null);
-    (by[r.arm] ||= []).push(s);
-    console.log(`${r.case.padEnd(14)} ${r.arm.padEnd(7)} #${r.run}  findings:${s.findings} matched:${s.matched} P:${s.precision.toFixed(2)} R:${s.recall.toFixed(2)} (${s.found}/${s.targets}) F1:${s.f1.toFixed(2)}`);
+  const out = [];
+  for (const dir of rescore.split(",")) {
+    const rows = fs.readFileSync(path.join(dir, "results.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+    for (const r of rows) {
+      const c = cases.find((x) => x.id === r.case);
+      if (!c) continue;
+      const f = path.join(dir, `${r.case}.${r.arm}.${r.run}.AUDIT.json`);
+      const s = score(withExtras(c, oracle(c)), fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null);
+      out.push({ case: r.case, arm: r.arm, ...s });
+      console.log(`${path.basename(dir).slice(-24)} ${r.case.padEnd(14)} ${r.arm.padEnd(7)} #${r.run}  findings:${s.findings} matched:${s.matched} P:${s.precision.toFixed(2)} R:${s.recall.toFixed(2)} (${s.found}/${s.targets}) F1:${s.f1.toFixed(2)}`);
+    }
   }
-  const m = (rs, k) => (rs.reduce((t, r) => t + r[k], 0) / rs.length).toFixed(2);
-  for (const [a, rs] of Object.entries(by)) console.log(`${a.padEnd(8)} precision ${m(rs, "precision")}  recall ${m(rs, "recall")}  F1 ${m(rs, "f1")}`);
+  console.log("");
+  summarize(out, [...new Set(out.map((r) => r.arm))]);
   process.exit(0);
 }
 
@@ -211,3 +261,5 @@ for (const a of arms) {
   const rs = results.filter((r) => r.arm === a);
   console.log(`${a.padEnd(8)} precision ${mean(rs, "precision")}  recall ${mean(rs, "recall")}  F1 ${mean(rs, "f1")}  findings/run ${mean(rs, "findings")}  untouched ${rs.filter((r) => r.untouched).length}/${rs.length}  used the skill ${rs.filter((r) => r.usedSkill).length}/${rs.length}  $${rs.reduce((t, r) => t + r.costUsd, 0).toFixed(2)} API-equivalent`);
 }
+console.log("");
+summarize(results, arms);

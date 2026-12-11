@@ -4,8 +4,7 @@
   "source": [
     "orders",
     "inventory",
-    "start-services.mjs",
-    "package.json"
+    "start-services.mjs"
   ],
   "tests": [
     "test"
