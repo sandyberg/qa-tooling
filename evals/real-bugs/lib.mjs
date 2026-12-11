@@ -91,7 +91,7 @@ export function applyPatch(dir, patch, reverse = false) {
 export function changes(c, dir) {
   const st = sh("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: dir }).out.split("\n").filter(Boolean)
     .map((l) => l.slice(3).replace(/^"|"$/g, ""));
-  const under = (f, roots) => roots.some((r) => f === r || f.startsWith(r.endsWith("/") ? r : r + "/"));
+  const under = (f, roots) => roots.some((r) => r === "." || f === r || f.startsWith(r.endsWith("/") ? r : r + "/"));
   return { tests: st.filter((f) => under(f, c.tests) && new RegExp(c.testFile || ".").test(f)), source: st.filter((f) => under(f, c.source)) };
 }
 

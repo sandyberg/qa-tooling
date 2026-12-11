@@ -1,0 +1,41 @@
+{
+  "id": "range-parser-suffix-longer-than-size",
+  "skill": "unit-tests",
+  "repo": "jshttp/range-parser",
+  "fix": "f4bf1736f28a3e574430408c18779cf7fbaf3770",
+  "source": [
+    "index.js"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.js$",
+  "install": [
+    [
+      "npm",
+      "install",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "npx",
+    "mocha",
+    "--reporter",
+    "tap",
+    "{files}"
+  ],
+  "weakTest": "var assert = require('assert')\nvar parse = require('..')\n\ndescribe('suffix ranges', function () {\n  it('parses a suffix range', function () {\n    var range = parse(1000, 'bytes=-400')\n    assert.strictEqual(range.type, 'bytes')\n    assert.deepStrictEqual([range[0].start, range[0].end], [600, 999])\n  })\n})\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "We serve the tail of log files with `Range: bytes=-N`. When a file is shorter than N, `parseRange(100, 'bytes=-101')` returns `-1` (unsatisfiable) and we send a 416. Per RFC 9110, if the representation is shorter than the suffix-length the whole representation is used, so I expected `[{ start: 0, end: 99 }]` with `type: 'bytes'`.",
+  "target": "`parseRange` in range-parser",
+  "docs": "`parseRange(size, header, options)` parses an HTTP `Range` header string, where `size` is the size of the selected representation that is to be partitioned into subranges (README). It returns an array of subranges `{ start, end }` (inclusive byte offsets) with a `type` property (`'bytes'`), or a negative number on error:\n\n- `-2` signals a malformed header string.\n- `-1` signals an unsatisfiable range: none of the ranges in the header can be satisfied.\n- `options.combine` (default `false`): when `true`, overlapping and adjacent subranges are combined and returned as if they were specified that way. `parseRange(100, 'bytes=50-55,0-10,5-10,56-60', { combine: true })` gives `[{ start: 0, end: 10 }, { start: 50, end: 60 }]`.\n\nThe header follows RFC 9110 §14.1.2, as the README's examples assume:\n\n- `first-pos \"-\" last-pos`: bytes from first-pos to last-pos inclusive. A last-pos at or past the end of the representation means its last byte (`size - 1`). A first-pos at or past `size` makes that range unsatisfiable.\n- `first-pos \"-\"`: from first-pos to the end.\n- `\"-\" suffix-length`: the last suffix-length bytes. If the representation is shorter than the suffix-length, the entire representation is used. A suffix-length of 0 can't be satisfied.\n- Several ranges may be given, separated by commas; unsatisfiable ones are left out, and the result is `-1` only if none is left.",
+  "docsNote": "README API section at the buggy revision, plus the range rules of RFC 9110 §14.1.2 (byte ranges), which the README relies on without quoting. The suffix-length rule is quoted from the RFC."
+}

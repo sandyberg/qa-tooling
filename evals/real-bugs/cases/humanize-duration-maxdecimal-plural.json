@@ -1,0 +1,40 @@
+{
+  "id": "humanize-duration-maxdecimal-plural",
+  "skill": "unit-tests",
+  "repo": "EvanHahn/HumanizeDuration.js",
+  "fix": "924c2a183e3a2b7e08fe5fead6bf18bfab0568a6",
+  "source": [
+    "humanize-duration.js"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.js$",
+  "install": [
+    [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "weakTest": "const humanizeDuration = require(\"..\");\nconst { it } = require(\"node:test\");\nconst assert = require(\"node:assert/strict\");\n\nit(\"maxDecimalPoints cuts off digits\", function () {\n  assert.strictEqual(humanizeDuration(8123.456789, { maxDecimalPoints: 3 }), \"8.123 seconds\");\n  assert.strictEqual(humanizeDuration(7999, { maxDecimalPoints: 2 }), \"7.99 seconds\");\n  assert.strictEqual(humanizeDuration(2500, { maxDecimalPoints: 0 }), \"2 seconds\");\n});\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "With `maxDecimalPoints: 0`, `humanizeDuration(1500, { maxDecimalPoints: 0 })` returns `'1 seconds'`. The number is cut to 1 as documented, but the word is still plural. In German, `humanizeDuration(1500, { maxDecimalPoints: 0, language: 'de' })` gives `'1 Sekunden'`. Expected `'1 second'` and `'1 Sekunde'`: the word should match the number shown.",
+  "target": "`humanizeDuration` (and `humanizeDuration.humanizer`) in humanize-duration",
+  "docs": "`humanizeDuration(ms, options)` turns a number of milliseconds into English (or another language): `humanizeDuration(97320000)` gives `'1 day, 3 hours, 2 minutes'` (README).\n\n- Units are `y`, `mo`, `w`, `d`, `h`, `m`, `s`, `ms`, with lengths `{ y: 31557600000, mo: 2629800000, w: 604800000, d: 86400000, h: 3600000, m: 60000, s: 1000, ms: 1 }`. The default `units` is `[\"y\", \"mo\", \"w\", \"d\", \"h\", \"m\", \"s\"]`; a custom list must be in descending order. Units whose count is zero are skipped: `humanizeDuration(1000, { units: [\"h\", \"m\", \"s\"] })` gives `'1 second'`; `humanizeDuration(3600000, { units: [\"m\"] })` gives `'60 minutes'`.\n- The smallest unit shown takes the rest of the duration as a fraction: `humanizeDuration(1200)` gives `'1.2 seconds'`.\n- `largest`: the maximum number of units to use. `humanizeDuration(1000000000000, { largest: 2 })` gives `'31 years, 8 months'`.\n- `round`: if `true`, rounds the smallest unit shown to the nearest whole number. `humanizeDuration(1200, { round: true })` gives `'1 second'`; `humanizeDuration(1600, { round: true })` gives `'2 seconds'`.\n- `maxDecimalPoints`: the maximum number of decimal points to show. It does not round: the digits past it are cut off. `humanizeDuration(8123.456789, { maxDecimalPoints: 3 })` gives `'8.123 seconds'`; `humanizeDuration(7999, { maxDecimalPoints: 2 })` gives `'7.99 seconds'`; `humanizeDuration(8000, { maxDecimalPoints: 99 })` gives `'8 seconds'`.\n- `language`: an ISO 639-1 code (`\"en\"` by default; `\"de\"`, `\"ru\"`, `\"ar\"` and many others). Each language words the units in its own grammar: `humanizeDuration(3000, { language: \"es\" })` gives `'3 segundos'`, `humanizeDuration(1000, { language: \"de\" })` gives `'1 Sekunde'`.\n- `humanizeDuration.humanizer(options)` returns a function with those options as its defaults, which each call can override.\n- The unit word always agrees with the number as it is shown: `'1 second'`, `'2 seconds'`, `'1.5 seconds'`.",
+  "docsNote": "README options sections at the buggy revision (units, largest, round, maxDecimalPoints, language, humanizers). Added: the last line, that the word agrees with the number as shown; the README implies it only through its examples. It doesn't mention maxDecimalPoints there."
+}

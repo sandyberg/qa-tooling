@@ -1,0 +1,40 @@
+{
+  "id": "humanize-duration-round-largest-half",
+  "skill": "unit-tests",
+  "repo": "EvanHahn/HumanizeDuration.js",
+  "fix": "476530e083d7650fd26752f5de7e63f1b2474f4d",
+  "source": [
+    "humanize-duration.js"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.js$",
+  "install": [
+    [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "weakTest": "const humanizeDuration = require(\"..\");\nconst { it } = require(\"node:test\");\nconst assert = require(\"node:assert/strict\");\n\nit(\"round with largest\", function () {\n  assert.strictEqual(humanizeDuration(1600, { round: true }), \"2 seconds\");\n  assert.strictEqual(humanizeDuration(1000000000000, { largest: 2, round: true }), \"31 years, 8 months\");\n  assert.strictEqual(humanizeDuration(3600000 * 1.4, { units: [\"h\"], round: true }), \"1 hour\");\n});\n",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "We show durations as a whole number of months with `{ largest: 1, round: true, units: ['mo', 'w', 'd', 'h'] }`. Exactly four and a half months (`4.5 * 2629800000` = `11834100000` ms) comes out as `'4 months'`, the same as one millisecond less. With `units: ['mo']` alone the same duration gives `'5 months'`. Expected `'5 months'` with both unit lists, since `round` rounds the smallest unit shown and 4.5 rounds up.",
+  "target": "`humanizeDuration` (and `humanizeDuration.humanizer`) in humanize-duration",
+  "docs": "`humanizeDuration(ms, options)` turns a number of milliseconds into English (or another language): `humanizeDuration(97320000)` gives `'1 day, 3 hours, 2 minutes'` (README).\n\n- Units are `y`, `mo`, `w`, `d`, `h`, `m`, `s`, `ms`, with lengths `{ y: 31557600000, mo: 2629800000, w: 604800000, d: 86400000, h: 3600000, m: 60000, s: 1000, ms: 1 }`. The default `units` is `[\"y\", \"mo\", \"w\", \"d\", \"h\", \"m\", \"s\"]`; a custom list must be in descending order. Units whose count is zero are skipped: `humanizeDuration(1000, { units: [\"h\", \"m\", \"s\"] })` gives `'1 second'`; `humanizeDuration(3600000, { units: [\"m\"] })` gives `'60 minutes'`.\n- The smallest unit shown takes the rest of the duration as a fraction: `humanizeDuration(1200)` gives `'1.2 seconds'`.\n- `largest`: the maximum number of units to use. `humanizeDuration(1000000000000, { largest: 2 })` gives `'31 years, 8 months'`.\n- `round`: if `true`, rounds the smallest unit shown to the nearest whole number, halves up. When `largest` cuts off smaller units, their time is folded into the smallest unit shown before it is rounded, so the result doesn't depend on which smaller units are in `units`. `humanizeDuration(1200, { round: true })` gives `'1 second'`; `humanizeDuration(1600, { round: true })` gives `'2 seconds'`.\n- `maxDecimalPoints`: the maximum number of decimal points to show. It does not round: the digits past it are cut off. `humanizeDuration(8123.456789, { maxDecimalPoints: 3 })` gives `'8.123 seconds'`; `humanizeDuration(7999, { maxDecimalPoints: 2 })` gives `'7.99 seconds'`; `humanizeDuration(8000, { maxDecimalPoints: 99 })` gives `'8 seconds'`.\n- `language`: an ISO 639-1 code (`\"en\"` by default; `\"de\"`, `\"ru\"`, `\"ar\"` and many others). Each language words the units in its own grammar: `humanizeDuration(3000, { language: \"es\" })` gives `'3 segundos'`, `humanizeDuration(1000, { language: \"de\" })` gives `'1 Sekunde'`.\n- `humanizeDuration.humanizer(options)` returns a function with those options as its defaults, which each call can override.",
+  "docsNote": "README options sections at the buggy revision. Added to `round`: halves round up, and what happens to the time of units cut off by `largest` (folded in before rounding, whatever smaller units are listed). The README implies both only through its examples."
+}

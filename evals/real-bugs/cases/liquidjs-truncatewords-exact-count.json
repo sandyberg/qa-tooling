@@ -1,0 +1,43 @@
+{
+  "id": "liquidjs-truncatewords-exact-count",
+  "skill": "unit-tests",
+  "repo": "harttle/liquidjs",
+  "fix": "362e164113a6b75d96b01815eea4d9d1b0ee08ba",
+  "source": [
+    "src"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.ts$",
+  "install": [
+    [
+      "npm",
+      "ci",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--loglevel=error"
+    ]
+  ],
+  "run": [
+    "npx",
+    "jest",
+    "--ci",
+    "--coverage=false",
+    "{files}"
+  ],
+  "failPattern": "^\\s+● (.+?)\\s*$",
+  "weakTest": "import { Liquid } from '../src/liquid'\n\ndescribe('truncatewords', () => {\n  const liquid = new Liquid()\n  it('truncates a longer string', async () => {\n    expect(await liquid.parseAndRender('{{ \"Ground control to Major Tom.\" | truncatewords: 3 }}')).toBe('Ground control to...')\n    expect(await liquid.parseAndRender('{{ \"Ground control to Major Tom.\" | truncatewords: 3, \"--\" }}')).toBe('Ground control to--')\n  })\n})\n",
+  "weakExt": ".spec.ts",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "`{{ \"one two three\" | truncatewords: 3 }}` renders `one two three...`. Nothing was cut, so I expected `one two three` with no ellipsis; the docs say the ellipsis is added when the limit is less than the number of words. Same for `{{ \"one\" | truncatewords: 1 }}`, which gives `one...`.",
+  "target": "the `truncatewords` filter in liquidjs",
+  "docs": "`truncatewords` (docs/source/filters/truncatewords.md): shortens a string down to the number of words passed as an argument. If the specified number of words is less than the number of words in the string, an ellipsis (`...`) is appended to the string.\n\n- `{{ \"Ground control to Major Tom.\" | truncatewords: 3 }}` → `Ground control to...`\n- An optional second argument is the sequence appended instead of the ellipsis: `{{ \"Ground control to Major Tom.\" | truncatewords: 3, \"--\" }}` → `Ground control to--`. A blank string appends nothing: `... | truncatewords: 3, \"\" }}` → `Ground control to`.\n- Words are separated by any run of whitespace; leading whitespace is ignored when counting.\n- The default number of words is 15 (as in Shopify Liquid). A number below 1 is treated as 1.\n\nRender with `new Liquid().parseAndRender(template)` (src/liquid.ts).",
+  "docsNote": "The filter's doc page at the buggy revision, plus the default (15) and the minimum of 1 from Shopify Liquid's docs and the source's signature. Left out: how whitespace inside an untruncated string is kept, which the fix also changed."
+}

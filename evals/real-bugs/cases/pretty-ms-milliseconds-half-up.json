@@ -1,0 +1,33 @@
+{
+  "id": "pretty-ms-milliseconds-half-up",
+  "skill": "unit-tests",
+  "repo": "sindresorhus/pretty-ms",
+  "fix": "c1f30cbd9a710e7e667bf4d3079232c8efc72e61",
+  "source": [
+    "index.js"
+  ],
+  "tests": [
+    ".",
+    ":(exclude)index.js"
+  ],
+  "testFile": "^(test|[^/]*\\.test)\\.js$|^test/.*\\.js$",
+  "install": [],
+  "run": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "weakTest": "import {test} from 'node:test';\nimport assert from 'node:assert/strict';\nimport prettyMilliseconds from './index.js';\n\ntest('milliseconds decimal digits', () => {\n\tassert.strictEqual(prettyMilliseconds(133), '133ms');\n\tassert.strictEqual(prettyMilliseconds(33.333, {millisecondsDecimalDigits: 2}), '33.33ms');\n\tassert.strictEqual(prettyMilliseconds(0.2), '1ms');\n});\n",
+  "weakExt": ".test.js",
+  "allow": [
+    "npm",
+    "npx",
+    "node",
+    "git"
+  ],
+  "report": "`prettyMilliseconds(1.005, { millisecondsDecimalDigits: 2 })` returns `'1.00ms'`, and `prettyMilliseconds(2.675, { millisecondsDecimalDigits: 2 })` returns `'2.67ms'`. The readme says the milliseconds are rounded, and these are exactly halfway, so I expected `'1.01ms'` and `'2.68ms'` (that's what you get by hand). `1.006` gives `'1.01ms'` as expected.",
+  "target": "`prettyMilliseconds` in pretty-ms",
+  "docs": "`prettyMilliseconds(milliseconds, options?)` converts milliseconds to a human readable string: `1337000000` → `'15d 11h 23m 20s'`, `1337` → `'1.3s'`, `133` → `'133ms'` (readme).\n\n- `milliseconds` is a `number` or `bigint`. An integer is exact at any size. A fractional number is first rounded to 15 significant digits, the precision of a number, which removes float noise: `0.57 * 100_000` (`56999.99999999999`) is `'57s'`; `999.9999999999999` (16 digits) is `'1s'`, but `999.99999999999` (14 digits) is `'999ms'`. Negative durations get a leading `-`.\n- `secondsDecimalDigits` (default `1`): digits after the seconds decimal point. Floored, not rounded: `1999` is `'1.9s'`, and at `0` digits it is `'1s'`.\n- `millisecondsDecimalDigits` (default `0`): digits after the milliseconds decimal point. The milliseconds are rounded to that many digits, to the nearest value, with an exact half rounding away from zero, but they never round up to `1000ms`, and a nonzero duration under a second never rounds down to `0ms`: `999.6` is `'999ms'`, and `0.2` is `'1ms'`. This does not apply with `formatSubMilliseconds`, which floors instead.\n- `separateMilliseconds`: show milliseconds separately instead of in the seconds' decimals: `1001.5` → `'1s 1.5ms'` with `millisecondsDecimalDigits: 1`.\n- `formatSubMilliseconds`: show microseconds and nanoseconds, floored to whole nanoseconds: `100.400080` → `'100ms 400µs 80ns'`.\n- `verbose`: full-length units: `'1.5 milliseconds'`, `'5 hours 1 minute 45 seconds'`.\n- `compact`: only the first unit, and sets both decimal-digit options to `0`.",
+  "docsNote": "Readme API section at the buggy revision. Added: 'to the nearest value, with an exact half rounding away from zero' (the readme says only 'rounded, not floored'), and the separateMilliseconds example. Left out: options not involved (colonNotation, hideYear and others)."
+}
