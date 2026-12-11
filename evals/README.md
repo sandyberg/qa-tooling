@@ -174,3 +174,12 @@ regression checks. Next: harder cases that plain Claude misses.
 docs mode, 4 component cases, 2 runs per arm: with the skill named, caught 7 → 8 of 8, no source left edited, about
 17 turns; without the plugin, 8 of 8. Five more unit cases (humanize-duration ×2, pretty-ms, range-parser, liquidjs)
 were added; plain Claude detected the bug in all 10 screening runs, so they also serve as regression cases.
+
+Unit cases on Sonnet (2026-12-11), docs mode, 15 cases, 1 run per arm: caught 10 of 15 with the skill named and 10 of
+15 without (13 detected each), missing different cases. No measurable difference on Sonnet either.
+
+`integration-tests-stock` can't measure anything in `claude plugin eval` today: its sandbox refuses local ports
+(`listen EPERM`), so neither service starts in either arm, and the scores (0.50 with, 0.63 without over 2 runs; 0.75
+each over 1) are noise. With the plugin, the agent ran its readiness check, called it an environment problem and found
+the quantity bug from the code. The same holds for `e2e-tests-free-shipping`. Next step: run both through a harness that
+starts the services outside that sandbox, as `real-bugs/run.mjs` does.
