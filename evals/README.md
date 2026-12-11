@@ -169,3 +169,8 @@ One "after" run was regraded: a crash under parallel load made the grader miss i
 retries such runs. What it shows: the rewrite fixed the skill's cost and safety, and plain Claude already catches
 most of these bugs. Report mode is saturated too (about 25 of 28 without the plugin), so these cases now serve as
 regression checks. Next: harder cases that plain Claude misses.
+
+`component-tests` rewrite (endpoint case table, two-user authorization, assertion rules, scripted break-it check),
+docs mode, 4 component cases, 2 runs per arm: with the skill named, caught 7 → 8 of 8, no source left edited, about
+17 turns; without the plugin, 8 of 8. Five more unit cases (humanize-duration ×2, pretty-ms, range-parser, liquidjs)
+were added; plain Claude detected the bug in all 10 screening runs, so they also serve as regression cases.
