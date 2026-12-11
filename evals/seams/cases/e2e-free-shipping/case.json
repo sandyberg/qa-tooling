@@ -1,0 +1,54 @@
+{
+  "id": "e2e-free-shipping",
+  "skill": "e2e-tests",
+  "source": [
+    "public",
+    "server.mjs",
+    "playwright.config.mjs",
+    "package.json"
+  ],
+  "tests": [
+    "tests"
+  ],
+  "testFile": "\\.(spec|test)\\.[mc]?[jt]s$",
+  "ports": [
+    "PORT"
+  ],
+  "env": {},
+  "services": [],
+  "run": [
+    "npx",
+    "playwright",
+    "test",
+    "--reporter=list",
+    "--retries=0",
+    "{files}"
+  ],
+  "failPattern": "^\\s+[\u2718\u00d7x]\\s+\\d+ (?:\\[[^\\]]*\\] \u203a )?(.+?)(?: \\(\\d[^)]*\\))?\\s*$",
+  "fix": [
+    {
+      "file": "public/cart.js",
+      "find": "const FREE_SHIPPING_FROM = 75;",
+      "replace": "const FREE_SHIPPING_FROM = 50;"
+    }
+  ],
+  "goodTest": {
+    "file": "tests/eval-good.spec.mjs",
+    "content": "import { test, expect } from \"@playwright/test\";\ntest(\"free shipping from $50\", async ({ page }) => {\n  await page.goto(\"/\");\n  await page.getByRole(\"button\", { name: \"Add Hoodie\" }).click();\n  await expect(page.locator(\"#shipping\")).toHaveText(\"$5.99\");\n  await page.getByRole(\"button\", { name: \"Add Stickers\" }).click();\n  await expect(page.locator(\"#subtotal\")).toHaveText(\"$59.98\");\n  await expect(page.locator(\"#shipping\")).toHaveText(\"Free\");\n  await expect(page.locator(\"#total\")).toHaveText(\"$59.98\");\n});\n"
+  },
+  "weakTest": {
+    "file": "tests/eval-weak.spec.mjs",
+    "content": "import { test, expect } from \"@playwright/test\";\ntest(\"cart shows totals\", async ({ page }) => {\n  await page.goto(\"/\");\n  await page.getByRole(\"button\", { name: \"Add Hoodie\" }).click();\n  await page.getByRole(\"button\", { name: \"Add Stickers\" }).click();\n  await expect(page.locator(\"#subtotal\")).toHaveText(\"$59.98\");\n  await expect(page.locator(\"#shipping\")).toBeVisible();\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

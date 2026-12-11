@@ -1,0 +1,70 @@
+{
+  "id": "integration-stock",
+  "skill": "integration-tests",
+  "source": [
+    "orders",
+    "inventory",
+    "start-services.mjs",
+    "package.json"
+  ],
+  "tests": [
+    "test"
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "INVENTORY_PORT",
+    "ORDERS_PORT"
+  ],
+  "env": {
+    "INVENTORY_URL": "http://127.0.0.1:{INVENTORY_PORT}",
+    "ORDERS_URL": "http://127.0.0.1:{ORDERS_PORT}"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "inventory/server.mjs"
+      ],
+      "ready": "{INVENTORY_URL}/stock/mug"
+    },
+    {
+      "cmd": [
+        "node",
+        "orders/server.mjs"
+      ],
+      "ready": "{ORDERS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "orders/server.mjs",
+      "find": "qty: 1, orderId",
+      "replace": "qty: order.qty, orderId"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst O = process.env.ORDERS_URL, I = process.env.INVENTORY_URL;\nconst stock = async (sku) => (await (await fetch(`${I}/stock/${sku}`)).json()).available;\ntest(\"an order for 3 mugs reserves 3\", async () => {\n  const before = await stock(\"mug\");\n  const r = await fetch(`${O}/orders`, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ sku: \"mug\", qty: 3 }) });\n  assert.equal(r.status, 201);\n  assert.equal(await stock(\"mug\"), before - 3);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst O = process.env.ORDERS_URL, I = process.env.INVENTORY_URL;\nconst stock = async (sku) => (await (await fetch(`${I}/stock/${sku}`)).json()).available;\ntest(\"an order reserves stock\", async () => {\n  const before = await stock(\"mug\");\n  const r = await fetch(`${O}/orders`, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ sku: \"mug\", qty: 1 }) });\n  assert.equal(r.status, 201);\n  assert.equal(await stock(\"mug\"), before - 1);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}
