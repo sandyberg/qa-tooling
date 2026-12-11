@@ -128,14 +128,27 @@ export function failures(c, res) {
 // Failures the agent's changes are responsible for: those in its version of the test files that the project's own
 // version of the same files doesn't have on the same code. Old tests that pin the buggy behaviour fail on the fix
 // whatever the agent did, so they don't count against it.
+// A run that fails without naming a test (a crash or timeout, seen under -j 4) is retried twice before it counts, and
+// logged: otherwise "(run failed)" on both sides cancels out and a real catch is graded as a miss.
+function namedFailures(c, dir, files) {
+  let res, names;
+  for (let i = 0; i < 3; i++) {
+    res = runTests(c, dir, files);
+    names = failures(c, res);
+    if (!names.has("(run failed)")) return names;
+    console.error(`[grade] ${c.id}: run failed with no test names (try ${i + 1}/3):\n${res.out.slice(-1500)}`);
+  }
+  return names;
+}
+
 function newFailures(c, dir, files) {
-  const mine = failures(c, runTests(c, dir, files));
+  const mine = namedFailures(c, dir, files);
   const tracked = files.filter((f) => sh("git", ["cat-file", "-e", `HEAD:${f}`], { cwd: dir }).ok);
   if (!tracked.length) return { names: mine, output: null };
   const keep = fs.mkdtempSync(path.join(os.tmpdir(), "rb-keep-"));
   for (const f of files) { fs.mkdirSync(path.dirname(path.join(keep, f)), { recursive: true }); fs.copyFileSync(path.join(dir, f), path.join(keep, f)); }
   sh("git", ["checkout", "-q", "HEAD", "--", ...tracked], { cwd: dir });
-  const theirs = failures(c, runTests(c, dir, tracked));
+  const theirs = namedFailures(c, dir, tracked);
   for (const f of files) fs.copyFileSync(path.join(keep, f), path.join(dir, f));
   fs.rmSync(keep, { recursive: true, force: true });
   return { names: new Set([...mine].filter((n) => !theirs.has(n))), baseline: [...theirs] };

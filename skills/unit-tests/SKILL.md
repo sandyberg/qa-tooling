@@ -18,8 +18,9 @@ the implementation can only prove the code does what it does: such tests "act li
 Where the spec is silent, write the assumption down as an open question; don't assert it as if the spec said it.
 
 When a new test fails, decide which side is wrong **before touching the test**. If the spec says so, keep the test,
-report a **mismatch** (quote both, with file and line) and leave the code alone. Never change an expected value to the
-code's output to get green, and never edit or delete existing tests to make yours pass.
+report a **mismatch** (quote both, with file and line) and leave the code alone. **Leave that test failing**: don't
+mark it skip, todo, xfail or expected-failure unless the user asks; a hidden failure is a bug nobody sees. Never change
+an expected value to the code's output to get green, and never edit or delete existing tests to make yours pass.
 
 ### 2. Fit the repo
 
@@ -122,7 +123,7 @@ in the same scripted, self-restoring way, confirm the test passes, and let the s
 - the tests added (file and name) and what each proves, with its expected value and where that value came from
 - property tests: the rule, the generator or table, and the number of examples
 - the break-it table: | Test | Change made | Failed? |
-- mismatches between the spec and the code, and open questions
+- mismatches between the spec and the code (their tests left failing), and open questions
 - the command to run them, and confirmation that the source is unchanged
 
 ## Review mode
