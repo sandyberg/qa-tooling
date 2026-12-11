@@ -16,13 +16,15 @@ The test-writing skills share one rule: tests that catch bugs, not tests that ra
 | `component-tests` | One service or UI component run for real through its user's door (the HTTP API against a real test database; a component driven like a user with the network mocked). Only the outside world is faked. |
 | `integration-tests` | Act through one service's API and assert the effect through another's, against running services, nothing mocked between them. Polls for async effects with a deadline, never sleeps. |
 | `e2e-tests` | Playwright tests that fail when the feature breaks: role and label locators, web-first assertions on exact values, data each test owns, only third parties mocked, failures sorted into environment, test and app bugs. |
+| `audit` | Audits a repo cold. Test-suite mode finds where a bug would get past the tests (code nothing protects, tests that can't fail), each finding proven by a one-line break the suite doesn't catch. Bug-hunt mode checks the code against its docs and proves each bug with a probe. Read-only. |
 
 Every test-writing skill gets its expected values from the spec, never from the code, and proves each new test can fail
 (the break-it check).
 
 Evals: [`evals/`](evals/README.md) runs each case with and without the plugin and reports the difference. The
 [real-bugs eval](evals/real-bugs/README.md) uses real fixes from public projects: the agent's tests must fail on the
-bug and pass on the fix, with no LLM judge. The skills' rules come from cited research in [`docs/research/`](docs/research).
+bug and pass on the fix, with no LLM judge. The [audit eval](evals/audit/README.md) grades audits of public repos
+against mutation testing. The skills' rules come from cited research in [`docs/research/`](docs/research).
 
 ## Install
 

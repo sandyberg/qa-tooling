@@ -1,0 +1,31 @@
+{
+  "id": "content-type",
+  "from": "content-type-format-tab-in-param",
+  "mutate": [
+    "src/index.ts"
+  ],
+  "test": "npx vitest run",
+  "extra": [
+    {
+      "file": "src/index.ts",
+      "line": 13,
+      "find": "const QUOTE_REGEXP = /[\\\\\"]/g;",
+      "replace": "const QUOTE_REGEXP = /[\"]/g;",
+      "note": "backslashes in parameter values stop being escaped"
+    },
+    {
+      "file": "src/index.ts",
+      "line": 108,
+      "find": "const parameters: Record<string, string> = new NullObject();",
+      "replace": "const parameters: Record<string, string> = {};",
+      "note": "parsed parameters inherit Object.prototype (__proto__, toString)"
+    },
+    {
+      "file": "src/index.ts",
+      "line": 87,
+      "find": "      ? new NullObject()",
+      "replace": "      ? {}",
+      "note": "with parameters: false, the empty parameters object inherits Object.prototype"
+    }
+  ]
+}

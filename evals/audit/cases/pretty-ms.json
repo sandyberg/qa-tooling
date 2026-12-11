@@ -1,0 +1,24 @@
+{
+  "id": "pretty-ms",
+  "from": "pretty-ms-milliseconds-half-up",
+  "mutate": [
+    "index.js"
+  ],
+  "test": "node --test",
+  "extra": [
+    {
+      "file": "index.js",
+      "line": 66,
+      "find": "\t\toptions.millisecondsDecimalDigits = 0;\n",
+      "replace": "",
+      "note": "compact no longer forces millisecondsDecimalDigits to 0"
+    },
+    {
+      "file": "index.js",
+      "line": 8,
+      "find": "const MAX_DECIMAL_DIGITS = 100;",
+      "replace": "const MAX_DECIMAL_DIGITS = 20;",
+      "note": "the decimal-digit cap is never tested above 20"
+    }
+  ]
+}

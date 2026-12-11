@@ -1,0 +1,24 @@
+{
+  "id": "range-parser",
+  "from": "range-parser-suffix-longer-than-size",
+  "mutate": [
+    "index.js"
+  ],
+  "test": "npx mocha --reporter dot",
+  "extra": [
+    {
+      "file": "index.js",
+      "line": 85,
+      "find": "      end: end\n",
+      "replace": "      end: end + 1\n",
+      "note": "every range ends one byte late: the tests' deepEqual (the deep-equal package) returns a boolean and never throws, so 26 start/end checks can't fail"
+    },
+    {
+      "file": "index.js",
+      "line": 137,
+      "find": "  combined.type = ranges.type",
+      "replace": "  combined.type = 'bytes'",
+      "note": "with combine: true, a non-bytes unit is reported as bytes"
+    }
+  ]
+}
