@@ -59,6 +59,7 @@ Then:
 ```
 node evals/audit/run.mjs --selftest             # build the answer keys, check the grader, re-prove the extras
 env -u ANTHROPIC_API_KEY node evals/audit/run.mjs --arms without,with,forced -j 3 [--runs N]
+node evals/audit/run.mjs --rescore <dir>[,<dir>...]   # grade saved runs again, pooled, with intervals
 ```
 
 `--selftest` checks the grader at both ends:
@@ -87,6 +88,23 @@ What the skill changes is how the findings are reached, not where they land:
 
 Precision is about the same either way. Between runs 1 and 2, the skill gained a "check the checks" step and dropped
 "five proven findings beat thirty guesses" for "report every proven finding". Neither moved the numbers.
+
+**How sure is that?** `--rescore` pools runs and prints 95% intervals: a stratified bootstrap that resamples each
+case's runs and keeps the mix of cases fixed. Runs 1 and 2 together (3 runs per case for without and forced; forced
+spans both skill versions):
+
+| Arm | Precision | Recall | F1 |
+|---|---|---|---|
+| without | 0.87 [0.84, 0.90] | 0.42 [0.37, 0.49] | 0.56 [0.50, 0.62] |
+| forced | 0.85 [0.78, 0.91] | 0.41 [0.35, 0.47] | 0.54 [0.48, 0.60] |
+| with | 0.88 | 0.51 | 0.63 (1 run per case: no interval) |
+
+forced − without, F1: −0.02 [−0.10, 0.07]. The script gives no interval for an arm with only one run of a case.
+
+**Runs needed.** F1 varies by about 0.11 (sd) between runs of the same case and arm. To see a 0.1 F1 difference
+between two arms (two-sided 5%, 80% power) over these 3 cases takes about **7 runs per case per arm**, 42 runs for two
+arms (about $24 API-equivalent at $0.58 a run). That sd comes from 12 degrees of freedom, so the honest range is 4–18
+runs. More cases cut it: the runs needed per case fall in proportion to the number of cases.
 
 Recall is where the room is: around 0.4–0.5 in every arm. Next:
 - bigger repos, where going through every behaviour matters more than reading closely;
