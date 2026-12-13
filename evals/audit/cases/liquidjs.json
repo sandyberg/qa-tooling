@@ -1,0 +1,11 @@
+{
+  "id": "liquidjs",
+  "from": "liquidjs-truncatewords-exact-count",
+  "mutate": [
+    "src/filters/string.ts",
+    "src/filters/array.ts",
+    "src/filters/url.ts"
+  ],
+  "test": "npx jest --testPathIgnorePatterns /e2e/ --silent -t '^(?!.*require.resolve)'",
+  "testNote": "e2e suites need a built dist/; the require.resolve test depends on where the repo sits on disk. Both fail before any mutant."
+}

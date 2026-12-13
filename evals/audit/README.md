@@ -40,6 +40,15 @@ The cases reuse the real-bugs eval's prepared repos (`from`), each pinned at a c
 | `range-parser` | jshttp/range-parser | mocha | 117 | 14 + 2 extra |
 | `pretty-ms` | sindresorhus/pretty-ms | node:test | 272 | 10 + 2 extra |
 | `content-type` | jshttp/content-type | vitest, TypeScript | 140 | 11 + 3 extra |
+| `qs` | ljharb/qs, all of `lib/` (~1,500 lines) | tape | 2,192 | 135 |
+| `liquidjs` | harttle/liquidjs, `src/filters/` string, array and url (in a ~9,500-line repo) | jest, TypeScript | 538 | 66 |
+
+`qs` and `liquidjs` are the harder cases. qs has about ten times the targets of the small libraries, so going through
+every option matters more than reading one function closely. Many of its survivors look equivalent (fast paths, option
+defaults where both branches agree), so its reachable recall is well under 1. liquidjs puts the audited files inside a
+large repo. Its key runs jest without the e2e suites (they need a built `dist/`) and skips one test whose result
+depends on where the repo sits on disk; both fail before any mutant. Its Stryker run takes about 45 minutes, qs's
+about 10. No `extra` breaks have been added for either yet.
 
 range-parser at this commit has a suite-wide hole: its value checks call `deepEqual(...)` from the `deep-equal`
 package, which returns a boolean and never throws. So 26 start/end checks can't fail, and `end: end + 1` passes the

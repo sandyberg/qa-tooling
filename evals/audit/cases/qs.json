@@ -1,0 +1,12 @@
+{
+  "id": "qs",
+  "from": "qs-parse-encoded-bracket-split",
+  "mutate": [
+    "lib/parse.js",
+    "lib/stringify.js",
+    "lib/utils.js",
+    "lib/formats.js",
+    "lib/index.js"
+  ],
+  "test": "npx tape 'test/**/*.js'"
+}

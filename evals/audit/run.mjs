@@ -47,7 +47,7 @@ function oracle(c) {
   if (!fs.existsSync(STRYKER)) throw new Error(`Stryker missing. Install it once:\n  mkdir -p ${CACHE}/tools && cd ${CACHE}/tools && echo '{"private":true}' > package.json && npm i @stryker-mutator/core@10.1.1 typescript@5.9.3`);
   const dir = workcopy(c.rb, "oracle");
   const r = sh(STRYKER, ["run", "--testRunner", "command", "--commandRunner.command", c.test, "--mutate", c.mutate.join(","),
-    "--reporters", "json", "--coverageAnalysis", "off", "--concurrency", "4", "--tempDirName", ".stryker-tmp"], { cwd: dir, timeout: 30 * 60e3 });
+    "--reporters", "json", "--coverageAnalysis", "off", "--concurrency", "4", "--tempDirName", ".stryker-tmp"], { cwd: dir, timeout: 120 * 60e3 }); // liquidjs takes ~45 min
   const report = path.join(dir, "reports", "mutation", "mutation.json");
   if (!fs.existsSync(report)) throw new Error(`${c.id}: Stryker failed:\n${r.out.slice(-2000)}`);
   const files = JSON.parse(fs.readFileSync(report, "utf8")).files;
