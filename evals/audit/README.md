@@ -115,7 +115,42 @@ between two arms (two-sided 5%, 80% power) over these 3 cases takes about **7 ru
 arms (about $24 API-equivalent at $0.58 a run). That sd comes from 12 degrees of freedom, so the honest range is 4–18
 runs. More cases cut it: the runs needed per case fall in proportion to the number of cases.
 
-Recall is where the room is: around 0.4–0.5 in every arm. Next:
+### Run 3 (2026-12-13): 5 runs per arm on all five cases
+
+75 audits, every repo left unchanged, the skill used in 25/25 runs of both `with` and `forced`. $76.51 API-equivalent.
+Graded with findings outside a case's `mutate` files left out (see Known limits).
+
+| Arm | Precision | Recall | F1 |
+|---|---|---|---|
+| without | 0.75 [0.69, 0.80] | 0.33 [0.30, 0.36] | 0.43 [0.40, 0.47] |
+| with | 0.81 [0.78, 0.83] | 0.40 [0.36, 0.44] | 0.50 [0.46, 0.54] |
+| forced | 0.84 [0.80, 0.88] | 0.35 [0.32, 0.38] | 0.47 [0.44, 0.51] |
+
+F1 with − without: 0.07 [0.02, 0.12]. forced − without: 0.04 [−0.01, 0.09]. with − forced: 0.03 [−0.02, 0.08].
+
+Mean F1 by case:
+
+| Case | without | with | forced |
+|---|---|---|---|
+| content-type | 0.65 | 0.66 | 0.58 |
+| liquidjs | 0.19 | 0.52 | 0.40 |
+| pretty-ms | 0.33 | 0.37 | 0.48 |
+| qs | 0.27 | 0.23 | 0.19 |
+| range-parser | 0.73 | 0.73 | 0.73 |
+
+**What it shows: the skill helps on liquidjs and nowhere else yet.** Without liquidjs, the three arms' mean F1 are
+within 0.01 of each other. On liquidjs, the only case where the audited code sits inside a large repo, 7 of the 10
+skill runs scored above the best no-skill run (0.35). The effect rests on one case, so it needs a second
+large-repo case before it's a finding. qs, the other large case, shows nothing: every arm finds 15–25% of its 135 lines.
+
+One `without` run on liquidjs scored 0: the agent started its own mutation run as a background task, ended its turn to
+wait for it, and the headless session closed before it wrote AUDIT.json. Dropped, the F1 difference is
+0.06 [0.01, 0.11].
+
+Run-to-run spread is about 0.10 F1 (60 df), so over these five cases about 4 runs per case per arm detect a 0.1
+difference.
+
+Recall is where the room is: 0.33–0.40 in run 3, and under 0.25 on qs in every arm. Next:
 - bigger repos, where going through every behaviour matters more than reading closely;
 - repos whose tests look strong but aren't;
 - more runs per arm before reading anything into a difference of a few hundredths.
@@ -128,5 +163,7 @@ Recall is where the room is: around 0.4–0.5 in every arm. Next:
   `*.AUDIT.json` files, **both `behaviour` and `why`**, before calling a finding wrong.
 - **Oracle noise.** Stryker's answer can vary between runs: pretty-ms had 11 surviving lines on a first try and 10 on
   the cached run, because one mutant timed out. The key is cached, so every arm is graded against the same one.
+- **Scoped cases.** liquidjs's key covers three filter files in a large repo, and audits flag other files too. A
+  finding in a file outside `mutate` is reported as out of scope and left out of precision, because no key covers it.
 - **Bug-hunt mode isn't graded here.** These repos sit just before a real fix, so a next step would check whether a
   bug-hunt audit names the lines that fix changed.

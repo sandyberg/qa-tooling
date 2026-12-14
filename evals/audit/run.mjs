@@ -87,9 +87,11 @@ function proveExtras(c) {
 const targets = (key) => [...new Map(key.survivors.map((m) => [`${m.file}:${m.line}`, m])).values()];
 
 // Score a list of findings against the answer key. Precision: findings that point at a surviving mutant. Recall:
-// unprotected lines that some finding points at. No model reads the findings' words.
-export function score(key, findings) {
-  const list = Array.isArray(findings) ? findings : [];
+// unprotected lines that some finding points at. No model reads the findings' words. A finding in a file the key doesn't
+// cover (outside the case's `mutate` list) is neither right nor wrong: it's counted as outOfScope and left out.
+export function score(key, findings, scope = null) {
+  const all = Array.isArray(findings) ? findings : [];
+  const list = scope ? all.filter((f) => scope.includes(norm(f.file))) : all;
   const spans = list.map((f) => {
     const line = Number(f.line), end = Number(f.endLine ?? f.line);
     const ok = Number.isInteger(line) && Number.isInteger(end) && end >= line && end - line <= MAX_SPAN;
@@ -100,7 +102,7 @@ export function score(key, findings) {
   const t = targets(key);
   const found = t.filter((m) => spans.some((s) => hits(s, m))).length;
   const precision = list.length ? matched / list.length : 0, recall = t.length ? found / t.length : 0;
-  return { findings: list.length, vague: spans.filter((s) => s.vague).length, matched, precision, found, targets: t.length, recall,
+  return { findings: list.length, outOfScope: all.length - list.length, vague: spans.filter((s) => s.vague).length, matched, precision, found, targets: t.length, recall,
     f1: precision + recall ? (2 * precision * recall) / (precision + recall) : 0 };
 }
 
@@ -203,9 +205,9 @@ if (rescore) {
       const c = cases.find((x) => x.id === r.case);
       if (!c) continue;
       const f = path.join(dir, `${r.case}.${r.arm}.${r.run}.AUDIT.json`);
-      const s = score(withExtras(c, oracle(c)), fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null);
+      const s = score(withExtras(c, oracle(c)), fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")) : null, c.mutate);
       out.push({ case: r.case, arm: r.arm, ...s });
-      console.log(`${path.basename(dir).slice(-24)} ${r.case.padEnd(14)} ${r.arm.padEnd(7)} #${r.run}  findings:${s.findings} matched:${s.matched} P:${s.precision.toFixed(2)} R:${s.recall.toFixed(2)} (${s.found}/${s.targets}) F1:${s.f1.toFixed(2)}`);
+      console.log(`${path.basename(dir).slice(-24)} ${r.case.padEnd(14)} ${r.arm.padEnd(7)} #${r.run}  findings:${s.findings}${s.outOfScope ? ` (+${s.outOfScope} out of scope)` : ""} matched:${s.matched} P:${s.precision.toFixed(2)} R:${s.recall.toFixed(2)} (${s.found}/${s.targets}) F1:${s.f1.toFixed(2)}`);
     }
   }
   console.log("");
@@ -246,7 +248,7 @@ async function worker() {
     const audit = readAudit(dir);
     if (audit.findings) fs.writeFileSync(path.join(out, `${c.id}.${arm}.${i}.AUDIT.json`), JSON.stringify(audit.findings, null, 2));
     const changed = leftChanged(dir);
-    const s = score(keys[c.id], audit.findings);
+    const s = score(keys[c.id], audit.findings, c.mutate);
     const r = { case: c.id, arm, run: i, ...s, untouched: changed.length === 0, changed, error: audit.error, ...a, usedSkill: a.skills.some((x) => x?.endsWith("audit")), dir };
     results.push(r);
     fs.appendFileSync(path.join(out, "results.jsonl"), JSON.stringify(r) + "\n");
