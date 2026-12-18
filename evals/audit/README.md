@@ -42,6 +42,7 @@ The cases reuse the real-bugs eval's prepared repos (`from`), each pinned at a c
 | `content-type` | jshttp/content-type | vitest, TypeScript | 140 | 11 + 3 extra |
 | `qs` | ljharb/qs, all of `lib/` (~1,500 lines) | tape | 2,192 | 135 |
 | `liquidjs` | harttle/liquidjs, `src/filters/` string, array and url (in a ~9,500-line repo) | jest, TypeScript | 538 | 66 |
+| `semver` | npm/node-semver, `classes/range.js` and `comparator.js` (in a ~2,450-line package) | tap | 753 | 64 |
 
 `qs` and `liquidjs` are the harder cases. qs has about ten times the targets of the small libraries, so going through
 every option matters more than reading one function closely. Many of its survivors look equivalent (fast paths, option
@@ -49,6 +50,12 @@ defaults where both branches agree), so its reachable recall is well under 1. li
 large repo. Its key runs jest without the e2e suites (they need a built `dist/`) and skips one test whose result
 depends on where the repo sits on disk; both fail before any mutant. Its Stryker run takes about 45 minutes, qs's
 about 10. No `extra` breaks have been added for either yet.
+
+`semver` is the second large-repo case, added to check whether the liquidjs result in run 3 holds. Its suite is
+large and table-driven. Its key runs tap with `-R terse`: tap's `-R silent` reporter can exit 0 with failing asserts
+(534 failed on one mutant, exit 0), which made caught mutants look like survivors and doubled the key to 134 lines.
+Fifteen survivors of the terse run, replayed by hand, all survive. Some only change the label passed to semver's
+`debug()` logging, which no caller sees. Its Stryker run takes about 30 minutes. No runs or `extra` breaks yet.
 
 range-parser at this commit has a suite-wide hole: its value checks call `deepEqual(...)` from the `deep-equal`
 package, which returns a boolean and never throws. So 26 start/end checks can't fail, and `end: end + 1` passes the

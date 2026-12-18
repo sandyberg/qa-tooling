@@ -1,0 +1,10 @@
+{
+  "id": "semver",
+  "from": "semver-tilde-include-prerelease",
+  "mutate": [
+    "classes/range.js",
+    "classes/comparator.js"
+  ],
+  "test": "npx tap --no-coverage -R terse -t 120",
+  "testNote": "Use -R terse, not -R silent: tap's silent reporter can exit 0 with failing asserts, which makes caught mutants look like survivors."
+}
