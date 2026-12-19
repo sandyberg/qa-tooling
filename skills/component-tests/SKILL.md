@@ -24,9 +24,20 @@ Get the expected behaviour from the ticket, API docs, OpenAPI schema, README or 
 codes, headers, response fields, error messages, what the user sees after each action. **Expected values come from the
 spec, never from the code under test**: a value read off the code's output only proves it does what it does.
 
-When a new test fails, decide which side is wrong **before touching the test**. If the spec says so, keep the test,
-**leave it failing** (no skip, todo or expected-failure unless the user asks) and report the mismatch with both quotes.
-Never change an expected value to the code's output, and never edit, loosen or delete existing tests to get green.
+When a new test fails, decide which side is wrong **before touching the test**, and how sure the spec is:
+
+- **The spec states it for this exact input or option** (a ticket's criterion, a documented rule, a bug report): keep
+  the test, **leave it failing**, and report the bug with both quotes (spec and code, file and line). This is how a bug
+  gets caught: never hide it.
+- **The spec doesn't settle it**: you extended a rule to an input, option or combination the docs don't mention; a
+  docs example contradicts the code or other docs (it may be stale); the wording reads two ways. Don't claim it.
+  Keep the test but mark it expected to fail with the reason and the quoted line (pytest
+  `@pytest.mark.xfail(strict=False, reason=...)`; node:test `{ todo: "..." }`; vitest/jest/mocha `test.todo`, or `.skip`
+  with the reason in a comment). List it in the report as an **open question** for a person, not as a bug. The suite
+  stays green on code that may well be right, and the question isn't lost.
+
+Never change an expected value to the code's output to get green, and never edit, loosen or delete existing tests to
+make yours pass.
 
 ## 2. Fit the repo
 
@@ -98,7 +109,7 @@ Use what the repo has; don't add a dependency without asking. Keep a plain examp
 
 ## 7. Run, then break it (required, quick, always restores)
 
-Run the new tests twice; they must pass reliably (and a test for a bug or mismatch must fail, for the reported reason:
+Run the new tests twice; they must pass reliably (and a test for a bug the spec states must fail, for the reported reason:
 read the message). Then prove each one can fail:
 
 - **One scripted step per change**, in the repo's own language: save the file, break one line, run the tests, restore
@@ -135,7 +146,8 @@ Use what the repo uses; these are starting points when it has nothing:
 - the tests added (file and name), what each proves, and the expected values with their source
 - which rows of the step 3 table you covered and which you skipped, with why
 - the break-it table: | Test | Change made | Failed? |
-- mismatches between the spec and the code (their tests left failing), and open questions
+- bugs: where the spec states it and the code disagrees (their tests left failing)
+- open questions: tests marked expected-to-fail because the spec doesn't settle it, each with the quoted line
 - the command to run them, and confirmation that the source is unchanged
 
 Background and sources: `docs/research/component-tests.md` in the qa-tooling repo.

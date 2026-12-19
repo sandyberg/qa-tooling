@@ -17,10 +17,20 @@ it. **Expected values come from the spec, never from the code under test.** A va
 the implementation can only prove the code does what it does: such tests "act like a checksum" and catch nothing.
 Where the spec is silent, write the assumption down as an open question; don't assert it as if the spec said it.
 
-When a new test fails, decide which side is wrong **before touching the test**. If the spec says so, keep the test,
-report a **mismatch** (quote both, with file and line) and leave the code alone. **Leave that test failing**: don't
-mark it skip, todo, xfail or expected-failure unless the user asks; a hidden failure is a bug nobody sees. Never change
-an expected value to the code's output to get green, and never edit or delete existing tests to make yours pass.
+When a new test fails, decide which side is wrong **before touching the test**, and how sure the spec is:
+
+- **The spec states it for this exact input or option** (a ticket's criterion, a documented rule, a bug report): keep
+  the test, **leave it failing**, and report the bug with both quotes (spec and code, file and line). This is how a bug
+  gets caught: never hide it.
+- **The spec doesn't settle it**: you extended a rule to an input, option or combination the docs don't mention; a
+  docs example contradicts the code or other docs (it may be stale); the wording reads two ways. Don't claim it.
+  Keep the test but mark it expected to fail with the reason and the quoted line (pytest
+  `@pytest.mark.xfail(strict=False, reason=...)`; node:test `{ todo: "..." }`; vitest/jest/mocha `test.todo`, or `.skip`
+  with the reason in a comment). List it in the report as an **open question** for a person, not as a bug. The suite
+  stays green on code that may well be right, and the question isn't lost.
+
+Never change an expected value to the code's output to get green, and never edit, loosen or delete existing tests to
+make yours pass.
 
 ### 2. Fit the repo
 
@@ -90,7 +100,7 @@ example test for each bug you've seen, so it stays pinned whatever the generator
 
 ### 5. Run them
 
-Run the new tests. A test of existing, correct behaviour must pass. A test for a bug (or a mismatch) must fail, and
+Run the new tests. A test of existing, correct behaviour must pass. A test for a bug the spec states must fail, and
 fail for the reported reason: read the failure message, don't just see red.
 
 ### 6. Break-it check (required, quick, always restores)
@@ -115,7 +125,7 @@ Prove each new test can fail by breaking the line it protects and watching it go
   changes before you started.
 
 A test that still passes with its line broken isn't done: sharpen its assertion, add the missing case, or delete it.
-For a test that must fail today (a bug or a mismatch), the check runs the other way: apply the spec's value or the fix
+For a test that must fail today (a bug the spec states), the check runs the other way: apply the spec's value or the fix
 in the same scripted, self-restoring way, confirm the test passes, and let the script put the code back.
 
 ### 7. Report
@@ -123,7 +133,8 @@ in the same scripted, self-restoring way, confirm the test passes, and let the s
 - the tests added (file and name) and what each proves, with its expected value and where that value came from
 - property tests: the rule, the generator or table, and the number of examples
 - the break-it table: | Test | Change made | Failed? |
-- mismatches between the spec and the code (their tests left failing), and open questions
+- bugs: where the spec states it and the code disagrees (their tests left failing)
+- open questions: tests marked expected-to-fail because the spec doesn't settle it, each with the quoted line
 - the command to run them, and confirmation that the source is unchanged
 
 ## Review mode
