@@ -119,13 +119,24 @@ const regradeIdx = argv.indexOf("--regrade");
 if (regradeIdx >= 0) {
   const rdir = path.resolve(argv[regradeIdx + 1]);
   const byId = Object.fromEntries(fs.readdirSync(path.join(HERE, "cases")).map((d) => [d, { dir: path.join(HERE, "cases", d), ...JSON.parse(fs.readFileSync(path.join(HERE, "cases", d, "case.json"), "utf8")) }]));
-  const outFile = path.join(rdir, "results-regraded.jsonl");
+  // --fresh: copy each run's new files (its tests and helpers) onto a new copy of the case's current fixture and grade
+  // there, so a fixed fixture can be checked against every test agents already wrote, with no agent runs.
+  const fresh = argv.includes("--fresh"), only = opt("--case", null);
+  const outFile = path.join(rdir, fresh ? "results-fresh.jsonl" : "results-regraded.jsonl");
   fs.rmSync(outFile, { force: true });
   for (const line of fs.readFileSync(path.join(rdir, "results.jsonl"), "utf8").split("\n").filter(Boolean)) {
     const r = JSON.parse(line), c = byId[r.case];
+    if (only && r.case !== only) continue;
     if (!fs.existsSync(r.dir)) { console.log(`gone    ${r.case} ${r.model} ${r.arm}`); fs.appendFileSync(outFile, line + "\n"); continue; }
+    let dir = r.dir;
+    if (fresh) {
+      dir = workcopy(c, "fresh");
+      const added = sh("git", ["ls-files", "--others", "--exclude-standard"], { cwd: r.dir }).out.split("\n").filter(Boolean);
+      for (const f of added) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.copyFileSync(path.join(r.dir, f), path.join(dir, f)); }
+    }
     const env = envFor(c); freePorts(c, env);
-    const gc = graded(c, env, r.dir), g = grade(gc, r.dir, fixPatch(c));
+    const gc = graded(c, env, dir), g = grade(gc, dir, fixPatch(c));
+    if (fresh) fs.rmSync(dir, { recursive: true, force: true });
     g.selfStarted = !JSON.parse(gc.run.find((a) => a.startsWith("SEAM_SERVICES=")).slice(14)).length;
     const n = { ...r, ...g, regraded: true };
     fs.appendFileSync(outFile, JSON.stringify(n) + "\n");

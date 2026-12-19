@@ -26,12 +26,15 @@ spec, never from the code under test**: a value read off the code's output only 
 
 When a new test fails, decide which side is wrong **before touching the test**, and how sure the spec is:
 
-- **The spec states it for this exact input or option** (a ticket's criterion, a documented rule, a bug report): keep
+- **The spec states it**, for this input or by a rule or standard that covers it (a ticket's criterion, a documented
+  rule, a bug report, an RFC the project implements): keep
   the test, **leave it failing**, and report the bug with both quotes (spec and code, file and line). This is how a bug
   gets caught: never hide it.
-- **The spec doesn't settle it**: you extended a rule to an input, option or combination the docs don't mention; a
-  docs example contradicts the code or other docs (it may be stale); the wording reads two ways. Don't claim it.
-  Keep the test but mark it expected to fail with the reason and the quoted line (pytest
+- **The spec doesn't settle it**, and only in these cases: a docs example contradicts the code or other docs (it may
+  be stale); the wording honestly reads two ways; or you combined options or inputs the docs describe separately but
+  never together. A general rule the docs state ("names that aren't identifiers are quoted") or a standard the project
+  cites or implements (an RFC, a format spec) **does** settle it, for every input it covers: that's the first case.
+  For a real open question, don't claim a bug: keep the test but mark it expected to fail with the reason and the quoted line (pytest
   `@pytest.mark.xfail(strict=False, reason=...)`; node:test `{ todo: "..." }`; vitest/jest/mocha `test.todo`, or `.skip`
   with the reason in a comment). List it in the report as an **open question** for a person, not as a bug. The suite
   stays green on code that may well be right, and the question isn't lost.

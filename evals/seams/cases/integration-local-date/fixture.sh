@@ -33,11 +33,14 @@ const REMINDERS_URL = process.env.REMINDERS_URL || "http://127.0.0.1:4362";
 const appointments = new Map();
 const json = (res, s, b) => { res.writeHead(s, { "content-type": "application/json" }); if (b === undefined) res.end(); else res.end(JSON.stringify(b)); };
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/;
-// A calendar date and clock time that exist (no Feb 30, month 13 or 25:00).
+// A calendar date and clock time that exist (no Feb 30, month 13, 25:00 or :60), with a real UTC offset
+// (-14:00 to +14:00, minutes under 60).
 function realDate(start) {
-  const [y, mo, d] = start.slice(0, 10).split("-").map(Number), [h, mi] = start.slice(11, 16).split(":").map(Number);
+  const [y, mo, d] = start.slice(0, 10).split("-").map(Number), [h, mi, se = 0] = start.slice(11, 19).split(/[:Z+-]/).filter(Boolean).map(Number);
   const t = new Date(Date.UTC(y, mo - 1, d));
-  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d && h < 24 && mi < 60;
+  const off = start.match(/([+-])(\d{2}):(\d{2})$/);
+  if (off && (Number(off[2]) > 14 || Number(off[3]) > 59 || (Number(off[2]) === 14 && Number(off[3]) > 0))) return false;
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d && h < 24 && mi < 60 && se < 60;
 }
 export function reminderFor(a) {
   return { appointmentId: a.id, memberId: a.memberId, date: new Date(a.start).toISOString().slice(0, 10), time: a.start.slice(11, 16) };
