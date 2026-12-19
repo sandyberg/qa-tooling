@@ -1,0 +1,9 @@
+# Held out from skill tuning: the 9 case ids with the lowest md5, excluding the 3 cases the first rule change was
+# drawn from. Chosen 2026-12-19. Run these only to check a finished change, never to design one.
+actual-rule-percent-split-cents
+dayjs-format-unsupported-year-token
+express-send-content-length-with-transfer-encoding
+ghost-llms-markdown-internal-tags
+koa-forwarded-proto-uppercase
+range-parser-suffix-longer-than-size
+router-mounted-url-rewrite-restore
