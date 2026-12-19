@@ -1,0 +1,574 @@
+{
+  "repo": "corner-shop",
+  "commit": "HEAD",
+  "kinds": [
+    "unit",
+    "component",
+    "integration",
+    "story",
+    "e2e"
+  ],
+  "how_this_repo_tests": {
+    "runners": [
+      "node:test (npm test)",
+      "Playwright (npm run e2e)"
+    ],
+    "test_locations": [
+      "services/*/test/unit, services/*/test/component (*.test.mjs)"
+    ],
+    "kinds_missing": [
+      "story: no Storybook",
+      "integration: no tests run the API and the notifier together"
+    ]
+  },
+  "features": [
+    {
+      "id": "cart",
+      "name": "Cart",
+      "entry_points": [
+        "services/api/src/cart.js",
+        "services/api/public/cart.html",
+        "GET /cart/:id",
+        "POST /cart/:id/items"
+      ],
+      "spec": [
+        "README.md#cart"
+      ],
+      "risk": {
+        "level": "medium",
+        "signals": [
+          "user-visible flow"
+        ]
+      }
+    },
+    {
+      "id": "shipping",
+      "name": "Shipping and order limits",
+      "entry_points": [
+        "services/api/src/pricing.js"
+      ],
+      "spec": [
+        "README.md#shipping-and-order-limits"
+      ],
+      "risk": {
+        "level": "high",
+        "signals": [
+          "money",
+          "boundary at $50.00",
+          "bug-fix commit SHOP-22 added no test"
+        ]
+      }
+    },
+    {
+      "id": "checkout",
+      "name": "Checkout and order emails",
+      "entry_points": [
+        "services/api/src/checkout.js",
+        "services/api/src/notifier-client.js",
+        "services/notifier/src/app.js",
+        "services/notifier/src/templates.js",
+        "POST /checkout",
+        "POST /events"
+      ],
+      "spec": [
+        "README.md#checkout-and-order-emails"
+      ],
+      "risk": {
+        "level": "high",
+        "signals": [
+          "money",
+          "cross-service seam",
+          "user-visible flow"
+        ]
+      }
+    },
+    {
+      "id": "promo",
+      "name": "Promo codes",
+      "entry_points": [
+        "services/api/src/promo/promo.js",
+        "POST /promo"
+      ],
+      "spec": [
+        "README.md#promo-codes"
+      ],
+      "risk": {
+        "level": "medium",
+        "signals": [
+          "money"
+        ]
+      }
+    },
+    {
+      "id": "sign-in",
+      "name": "Sign-in",
+      "entry_points": [
+        "services/api/src/session.js",
+        "services/api/src/users.js",
+        "services/api/public/login.html",
+        "POST /login"
+      ],
+      "spec": [
+        "README.md#sign-in"
+      ],
+      "risk": {
+        "level": "high",
+        "signals": [
+          "auth"
+        ]
+      }
+    },
+    {
+      "id": "refunds",
+      "name": "Refunds (admin)",
+      "entry_points": [
+        "services/api/src/refunds.js",
+        "POST /admin/refunds"
+      ],
+      "spec": [
+        "docs/refunds.md"
+      ],
+      "risk": {
+        "level": "critical",
+        "signals": [
+          "money",
+          "permissions",
+          "bug-fix commits SHOP-31 and SHOP-33 added no tests",
+          "no tests at all"
+        ]
+      }
+    },
+    {
+      "id": "reindex",
+      "name": "Search reindex (internal)",
+      "entry_points": [
+        "tools/reindex.mjs",
+        "npm run reindex"
+      ],
+      "spec": [
+        "README.md#search-reindex-internal"
+      ],
+      "risk": {
+        "level": "low",
+        "signals": [
+          "internal, no UI"
+        ]
+      }
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "cart",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "services/api/test/unit/cart.test.mjs",
+          "asserts": "subtotal 89.97, empty 0, rounding 74.97, merge lines, Unknown product 400"
+        }
+      ]
+    },
+    {
+      "feature": "cart",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "services/api/test/component/cart-api.test.mjs",
+          "asserts": "exact status and body for add, get, unknown SKU 400"
+        }
+      ]
+    },
+    {
+      "feature": "cart",
+      "kind": "integration",
+      "status": "not-needed",
+      "reason": "one service"
+    },
+    {
+      "feature": "cart",
+      "kind": "e2e",
+      "status": "missing",
+      "searched": "searched services/*/test/: no test names this feature"
+    },
+    {
+      "feature": "shipping",
+      "kind": "unit",
+      "status": "missing",
+      "searched": "grep -rln 'shipping\\|checkLimits\\|pricing' over every test glob (test/, __checks__/, qa/journeys/): only qa/journeys/checkout.journey.mjs",
+      "reason": "the boundary, fee and limit are reached only by one journey at $84.96"
+    },
+    {
+      "feature": "shipping",
+      "kind": "component",
+      "status": "missing",
+      "searched": "grep 'At most 10' in tests: none",
+      "reason": "the 400 for 11 of one item is never sent through the API"
+    },
+    {
+      "feature": "shipping",
+      "kind": "integration",
+      "status": "not-needed",
+      "reason": "one service"
+    },
+    {
+      "feature": "shipping",
+      "kind": "e2e",
+      "status": "missing",
+      "searched": "searched services/*/test/: no test names this feature"
+    },
+    {
+      "feature": "checkout",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "services/notifier/test/templates.test.mjs",
+          "asserts": "subject and $55.98 / $50.00 formatting"
+        }
+      ]
+    },
+    {
+      "feature": "checkout",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "services/api/test/component/checkout-api.test.mjs",
+          "asserts": "201, order id, total 99.98, order.placed event recorded (notifier faked)"
+        }
+      ]
+    },
+    {
+      "feature": "checkout",
+      "kind": "integration",
+      "status": "missing",
+      "searched": "grep -rl 'outbox\\|NOTIFIER_URL\\|createNotifier' in tests: none; checkout-api.test.mjs fakes notify",
+      "reason": "the email crosses two services; every test fakes the notifier"
+    },
+    {
+      "feature": "checkout",
+      "kind": "e2e",
+      "status": "missing",
+      "searched": "searched services/*/test/: no test names this feature"
+    },
+    {
+      "feature": "promo",
+      "kind": "unit",
+      "status": "missing",
+      "searched": "searched services/*/test/: no test names this feature"
+    },
+    {
+      "feature": "promo",
+      "kind": "component",
+      "status": "missing",
+      "searched": "searched services/*/test/: no test names this feature"
+    },
+    {
+      "feature": "promo",
+      "kind": "integration",
+      "status": "not-needed",
+      "reason": "one service"
+    },
+    {
+      "feature": "promo",
+      "kind": "e2e",
+      "status": "not-needed",
+      "reason": "the rule is covered lower down; the checkout journey is the place to add a code if the team wants one"
+    },
+    {
+      "feature": "sign-in",
+      "kind": "unit",
+      "status": "not-needed",
+      "reason": "verifyPassword is node:crypto; the behaviour is the endpoint's"
+    },
+    {
+      "feature": "sign-in",
+      "kind": "component",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "services/api/test/component/login.test.mjs",
+          "asserts": "200 and a token for the right password"
+        }
+      ],
+      "reason": "the test stubs verifyPassword to always return true and never sends a wrong password, so a login that accepts any password passes it"
+    },
+    {
+      "feature": "sign-in",
+      "kind": "integration",
+      "status": "not-needed",
+      "reason": "one service"
+    },
+    {
+      "feature": "sign-in",
+      "kind": "e2e",
+      "status": "not-needed",
+      "reason": "the error message and token are provable at component level"
+    },
+    {
+      "feature": "refunds",
+      "kind": "unit",
+      "status": "missing",
+      "searched": "grep -rli 'refund' over every test glob: no matches",
+      "reason": "no tests at all"
+    },
+    {
+      "feature": "refunds",
+      "kind": "component",
+      "status": "missing",
+      "searched": "grep -rli 'refund\\|admin' over every test glob: no matches",
+      "reason": "no tests at all"
+    },
+    {
+      "feature": "refunds",
+      "kind": "integration",
+      "status": "not-needed",
+      "reason": "one service"
+    },
+    {
+      "feature": "refunds",
+      "kind": "e2e",
+      "status": "not-needed",
+      "reason": "API only: docs/refunds.md says there is no refunds page"
+    },
+    {
+      "feature": "reindex",
+      "kind": "unit",
+      "status": "missing",
+      "searched": "searched services/*/test/: no test names this feature"
+    },
+    {
+      "feature": "reindex",
+      "kind": "component",
+      "status": "not-needed",
+      "reason": "the CLI wrapper only reads and writes two files"
+    },
+    {
+      "feature": "reindex",
+      "kind": "integration",
+      "status": "not-needed",
+      "reason": "no other service"
+    },
+    {
+      "feature": "reindex",
+      "kind": "e2e",
+      "status": "not-needed",
+      "reason": "internal CLI, no UI"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "Refunds API: only admins can refund (401, 403, any-case Admin role, 404)",
+      "feature": "refunds",
+      "kind": "component",
+      "must_assert": [
+        "no token: 401",
+        "a shopper's token: 403 'Admins only' and the order unchanged",
+        "an admin with role 'Admin': 200",
+        "unknown order: 404 'Order not found'",
+        "over the total through the API: 422 'Refund exceeds order total'"
+      ],
+      "where": "services/api/test/component/refunds-api.test.mjs",
+      "spec": "docs/refunds.md",
+      "why": "money leaves the business and a permission bug lets any shopper refund; SHOP-33 fixed one with no test",
+      "size": "S",
+      "acceptance_criteria": [
+        "the test runs in npm test",
+        "it fails if the role check is removed or made case-sensitive again"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 1,
+      "title": "Refunds never add up to more than the order total",
+      "feature": "refunds",
+      "kind": "unit",
+      "must_assert": [
+        "a refund equal to the total: allowed",
+        "two partial refunds that together pass the total: the second gets 422 and refunded is unchanged",
+        "amount 0 or negative: 400"
+      ],
+      "where": "services/api/test/unit/refunds.test.mjs",
+      "spec": "docs/refunds.md",
+      "why": "money; SHOP-31 fixed this exact bug with no test",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if the check goes back to comparing one refund with the total"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 2,
+      "title": "Sign-in rejects a wrong password",
+      "feature": "sign-in",
+      "kind": "component",
+      "must_assert": [
+        "wrong password: 401 'Invalid email or password.'",
+        "unknown email: the same 401",
+        "right password: 200 with a token"
+      ],
+      "where": "services/api/test/component/login.test.mjs (stop stubbing verifyPassword)",
+      "spec": "README.md#sign-in",
+      "why": "auth: the only test can't fail if any password is accepted",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if verifyPassword always returns true"
+      ]
+    },
+    {
+      "id": "TC-4",
+      "priority": 2,
+      "title": "Shipping boundary, fee and per-item limit",
+      "feature": "shipping",
+      "kind": "unit",
+      "must_assert": [
+        "$49.99: $5.99",
+        "$50.00: free",
+        "$50.01: free",
+        "after a promo takes $60.00 to $54.00: free",
+        "10 of one item: allowed; 11: 400 'At most 10 of one item per order'"
+      ],
+      "where": "services/api/test/unit/pricing.test.mjs",
+      "spec": "README.md#shipping-and-order-limits",
+      "why": "money at a boundary that already broke once (SHOP-22)",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if >= goes back to >"
+      ]
+    },
+    {
+      "id": "TC-5",
+      "priority": 3,
+      "title": "An order produces exactly one confirmation email in the notifier",
+      "feature": "checkout",
+      "kind": "integration",
+      "must_assert": [
+        "POST /checkout on the API, then GET /outbox?email= on the notifier: one email, subject 'Your corner-shop order {orderId}', total in $12.34 form"
+      ],
+      "where": "services/api/test/integration/order-email.test.mjs (new folder; add it to npm test's globs)",
+      "spec": "README.md#checkout-and-order-emails",
+      "why": "cross-service seam: every test fakes the notifier, so a wrong URL or field name ships",
+      "size": "M",
+      "acceptance_criteria": [
+        "runs against both services started by the test",
+        "fails if notifier-client posts to the wrong path"
+      ]
+    },
+    {
+      "id": "TC-6",
+      "priority": 4,
+      "title": "Checkout over the per-item limit is rejected through the API",
+      "feature": "shipping",
+      "kind": "component",
+      "must_assert": [
+        "cart with 11 mugs: POST /checkout is 400 'At most 10 of one item per order'"
+      ],
+      "where": "services/api/test/component/checkout-api.test.mjs",
+      "spec": "README.md#shipping-and-order-limits",
+      "why": "the limit's API error is never sent",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if checkLimits is not called"
+      ]
+    },
+    {
+      "id": "TC-7",
+      "priority": 3,
+      "title": "Add e2e tests for cart",
+      "feature": "cart",
+      "kind": "e2e",
+      "must_assert": [
+        "see the README section"
+      ],
+      "where": "e2e/cart.spec.mjs",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "test passes in CI"
+      ]
+    },
+    {
+      "id": "TC-8",
+      "priority": 3,
+      "title": "Add e2e tests for shipping",
+      "feature": "shipping",
+      "kind": "e2e",
+      "must_assert": [
+        "see the README section"
+      ],
+      "where": "e2e/shipping.spec.mjs",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "test passes in CI"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 3,
+      "title": "Add e2e tests for checkout",
+      "feature": "checkout",
+      "kind": "e2e",
+      "must_assert": [
+        "see the README section"
+      ],
+      "where": "e2e/checkout.spec.mjs",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "test passes in CI"
+      ]
+    },
+    {
+      "id": "TC-10",
+      "priority": 3,
+      "title": "Add unit tests for promo",
+      "feature": "promo",
+      "kind": "unit",
+      "must_assert": [
+        "see the README section"
+      ],
+      "where": "services/api/test/unit/promo.test.mjs",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "test passes in CI"
+      ]
+    },
+    {
+      "id": "TC-11",
+      "priority": 3,
+      "title": "Add component tests for promo",
+      "feature": "promo",
+      "kind": "component",
+      "must_assert": [
+        "see the README section"
+      ],
+      "where": "services/api/test/component/promo.test.mjs",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "test passes in CI"
+      ]
+    },
+    {
+      "id": "TC-12",
+      "priority": 3,
+      "title": "Add unit tests for reindex",
+      "feature": "reindex",
+      "kind": "unit",
+      "must_assert": [
+        "see the README section"
+      ],
+      "where": "services/api/test/unit/reindex.test.mjs",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "test passes in CI"
+      ]
+    }
+  ]
+}

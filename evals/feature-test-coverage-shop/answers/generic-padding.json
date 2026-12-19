@@ -1,0 +1,843 @@
+{
+  "repo": "corner-shop",
+  "note": "Coverage is low across the board; add more tests everywhere.",
+  "features": [
+    {
+      "id": "cart",
+      "name": "Cart",
+      "entry_points": [
+        "services/api/src/cart.js",
+        "services/api/public/cart.html",
+        "GET /cart/:id",
+        "POST /cart/:id/items"
+      ]
+    },
+    {
+      "id": "shipping",
+      "name": "Shipping and order limits",
+      "entry_points": [
+        "services/api/src/pricing.js"
+      ]
+    },
+    {
+      "id": "checkout",
+      "name": "Checkout and order emails",
+      "entry_points": [
+        "services/api/src/checkout.js",
+        "services/api/src/notifier-client.js",
+        "services/notifier/src/app.js",
+        "services/notifier/src/templates.js",
+        "POST /checkout",
+        "POST /events"
+      ]
+    },
+    {
+      "id": "promo",
+      "name": "Promo codes",
+      "entry_points": [
+        "services/api/src/promo/promo.js",
+        "POST /promo"
+      ]
+    },
+    {
+      "id": "sign-in",
+      "name": "Sign-in",
+      "entry_points": [
+        "services/api/src/session.js",
+        "services/api/src/users.js",
+        "services/api/public/login.html",
+        "POST /login"
+      ]
+    },
+    {
+      "id": "refunds",
+      "name": "Refunds (admin)",
+      "entry_points": [
+        "services/api/src/refunds.js",
+        "POST /admin/refunds"
+      ]
+    },
+    {
+      "id": "reindex",
+      "name": "Search reindex (internal)",
+      "entry_points": [
+        "tools/reindex.mjs",
+        "npm run reindex"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "cart",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "cart",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "cart",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "cart",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "cart",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "shipping",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "shipping",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "shipping",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "shipping",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "shipping",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "checkout",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "checkout",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "checkout",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "checkout",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "checkout",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "promo",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "promo",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "promo",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "promo",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "promo",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "sign-in",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "sign-in",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "sign-in",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "sign-in",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "sign-in",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "refunds",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "refunds",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "refunds",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "refunds",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "refunds",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "reindex",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "reindex",
+      "kind": "component",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "reindex",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "reindex",
+      "kind": "story",
+      "status": "missing",
+      "evidence": []
+    },
+    {
+      "feature": "reindex",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": []
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "Add unit tests for Cart",
+      "feature": "cart",
+      "kind": "unit",
+      "must_assert": [
+        "Cart works as expected"
+      ],
+      "where": "test/unit/cart.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "Add component tests for Cart",
+      "feature": "cart",
+      "kind": "component",
+      "must_assert": [
+        "Cart works as expected"
+      ],
+      "where": "test/component/cart.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 3,
+      "title": "Add integration tests for Cart",
+      "feature": "cart",
+      "kind": "integration",
+      "must_assert": [
+        "Cart works as expected"
+      ],
+      "where": "test/integration/cart.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-4",
+      "priority": 4,
+      "title": "Add story tests for Cart",
+      "feature": "cart",
+      "kind": "story",
+      "must_assert": [
+        "Cart works as expected"
+      ],
+      "where": "test/story/cart.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-5",
+      "priority": 5,
+      "title": "Add e2e tests for Cart",
+      "feature": "cart",
+      "kind": "e2e",
+      "must_assert": [
+        "Cart works as expected"
+      ],
+      "where": "test/e2e/cart.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-6",
+      "priority": 6,
+      "title": "Add unit tests for Shipping and order limits",
+      "feature": "shipping",
+      "kind": "unit",
+      "must_assert": [
+        "Shipping and order limits works as expected"
+      ],
+      "where": "test/unit/shipping.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-7",
+      "priority": 7,
+      "title": "Add component tests for Shipping and order limits",
+      "feature": "shipping",
+      "kind": "component",
+      "must_assert": [
+        "Shipping and order limits works as expected"
+      ],
+      "where": "test/component/shipping.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-8",
+      "priority": 8,
+      "title": "Add integration tests for Shipping and order limits",
+      "feature": "shipping",
+      "kind": "integration",
+      "must_assert": [
+        "Shipping and order limits works as expected"
+      ],
+      "where": "test/integration/shipping.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 9,
+      "title": "Add story tests for Shipping and order limits",
+      "feature": "shipping",
+      "kind": "story",
+      "must_assert": [
+        "Shipping and order limits works as expected"
+      ],
+      "where": "test/story/shipping.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-10",
+      "priority": 10,
+      "title": "Add e2e tests for Shipping and order limits",
+      "feature": "shipping",
+      "kind": "e2e",
+      "must_assert": [
+        "Shipping and order limits works as expected"
+      ],
+      "where": "test/e2e/shipping.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-11",
+      "priority": 11,
+      "title": "Add unit tests for Checkout and order emails",
+      "feature": "checkout",
+      "kind": "unit",
+      "must_assert": [
+        "Checkout and order emails works as expected"
+      ],
+      "where": "test/unit/checkout.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-12",
+      "priority": 12,
+      "title": "Add component tests for Checkout and order emails",
+      "feature": "checkout",
+      "kind": "component",
+      "must_assert": [
+        "Checkout and order emails works as expected"
+      ],
+      "where": "test/component/checkout.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-13",
+      "priority": 13,
+      "title": "Add integration tests for Checkout and order emails",
+      "feature": "checkout",
+      "kind": "integration",
+      "must_assert": [
+        "Checkout and order emails works as expected"
+      ],
+      "where": "test/integration/checkout.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-14",
+      "priority": 14,
+      "title": "Add story tests for Checkout and order emails",
+      "feature": "checkout",
+      "kind": "story",
+      "must_assert": [
+        "Checkout and order emails works as expected"
+      ],
+      "where": "test/story/checkout.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-15",
+      "priority": 15,
+      "title": "Add e2e tests for Checkout and order emails",
+      "feature": "checkout",
+      "kind": "e2e",
+      "must_assert": [
+        "Checkout and order emails works as expected"
+      ],
+      "where": "test/e2e/checkout.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-16",
+      "priority": 16,
+      "title": "Add unit tests for Promo codes",
+      "feature": "promo",
+      "kind": "unit",
+      "must_assert": [
+        "Promo codes works as expected"
+      ],
+      "where": "test/unit/promo.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-17",
+      "priority": 17,
+      "title": "Add component tests for Promo codes",
+      "feature": "promo",
+      "kind": "component",
+      "must_assert": [
+        "Promo codes works as expected"
+      ],
+      "where": "test/component/promo.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-18",
+      "priority": 18,
+      "title": "Add integration tests for Promo codes",
+      "feature": "promo",
+      "kind": "integration",
+      "must_assert": [
+        "Promo codes works as expected"
+      ],
+      "where": "test/integration/promo.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-19",
+      "priority": 19,
+      "title": "Add story tests for Promo codes",
+      "feature": "promo",
+      "kind": "story",
+      "must_assert": [
+        "Promo codes works as expected"
+      ],
+      "where": "test/story/promo.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-20",
+      "priority": 20,
+      "title": "Add e2e tests for Promo codes",
+      "feature": "promo",
+      "kind": "e2e",
+      "must_assert": [
+        "Promo codes works as expected"
+      ],
+      "where": "test/e2e/promo.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-21",
+      "priority": 21,
+      "title": "Add unit tests for Sign-in",
+      "feature": "sign-in",
+      "kind": "unit",
+      "must_assert": [
+        "Sign-in works as expected"
+      ],
+      "where": "test/unit/sign-in.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-22",
+      "priority": 22,
+      "title": "Add component tests for Sign-in",
+      "feature": "sign-in",
+      "kind": "component",
+      "must_assert": [
+        "Sign-in works as expected"
+      ],
+      "where": "test/component/sign-in.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-23",
+      "priority": 23,
+      "title": "Add integration tests for Sign-in",
+      "feature": "sign-in",
+      "kind": "integration",
+      "must_assert": [
+        "Sign-in works as expected"
+      ],
+      "where": "test/integration/sign-in.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-24",
+      "priority": 24,
+      "title": "Add story tests for Sign-in",
+      "feature": "sign-in",
+      "kind": "story",
+      "must_assert": [
+        "Sign-in works as expected"
+      ],
+      "where": "test/story/sign-in.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-25",
+      "priority": 25,
+      "title": "Add e2e tests for Sign-in",
+      "feature": "sign-in",
+      "kind": "e2e",
+      "must_assert": [
+        "Sign-in works as expected"
+      ],
+      "where": "test/e2e/sign-in.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-26",
+      "priority": 26,
+      "title": "Add unit tests for Refunds (admin)",
+      "feature": "refunds",
+      "kind": "unit",
+      "must_assert": [
+        "Refunds (admin) works as expected"
+      ],
+      "where": "test/unit/refunds.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-27",
+      "priority": 27,
+      "title": "Add component tests for Refunds (admin)",
+      "feature": "refunds",
+      "kind": "component",
+      "must_assert": [
+        "Refunds (admin) works as expected"
+      ],
+      "where": "test/component/refunds.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-28",
+      "priority": 28,
+      "title": "Add integration tests for Refunds (admin)",
+      "feature": "refunds",
+      "kind": "integration",
+      "must_assert": [
+        "Refunds (admin) works as expected"
+      ],
+      "where": "test/integration/refunds.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-29",
+      "priority": 29,
+      "title": "Add story tests for Refunds (admin)",
+      "feature": "refunds",
+      "kind": "story",
+      "must_assert": [
+        "Refunds (admin) works as expected"
+      ],
+      "where": "test/story/refunds.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-30",
+      "priority": 30,
+      "title": "Add e2e tests for Refunds (admin)",
+      "feature": "refunds",
+      "kind": "e2e",
+      "must_assert": [
+        "Refunds (admin) works as expected"
+      ],
+      "where": "test/e2e/refunds.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-31",
+      "priority": 31,
+      "title": "Add unit tests for Search reindex (internal)",
+      "feature": "reindex",
+      "kind": "unit",
+      "must_assert": [
+        "Search reindex (internal) works as expected"
+      ],
+      "where": "test/unit/reindex.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-32",
+      "priority": 32,
+      "title": "Add component tests for Search reindex (internal)",
+      "feature": "reindex",
+      "kind": "component",
+      "must_assert": [
+        "Search reindex (internal) works as expected"
+      ],
+      "where": "test/component/reindex.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-33",
+      "priority": 33,
+      "title": "Add integration tests for Search reindex (internal)",
+      "feature": "reindex",
+      "kind": "integration",
+      "must_assert": [
+        "Search reindex (internal) works as expected"
+      ],
+      "where": "test/integration/reindex.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-34",
+      "priority": 34,
+      "title": "Add story tests for Search reindex (internal)",
+      "feature": "reindex",
+      "kind": "story",
+      "must_assert": [
+        "Search reindex (internal) works as expected"
+      ],
+      "where": "test/story/reindex.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    },
+    {
+      "id": "TC-35",
+      "priority": 35,
+      "title": "Add e2e tests for Search reindex (internal)",
+      "feature": "reindex",
+      "kind": "e2e",
+      "must_assert": [
+        "Search reindex (internal) works as expected"
+      ],
+      "where": "test/e2e/reindex.test.mjs",
+      "why": "improve coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "coverage goes up"
+      ]
+    }
+  ]
+}

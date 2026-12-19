@@ -1,0 +1,164 @@
+---
+name: feature-test-coverage
+description: Map a whole repo's features to the kinds of test that reach them (unit, component, integration, story, E2E) and list the tests each feature still owes, as tracker-ready work items in risk order. Finds the features from the repo itself (routes, pages, services, CLI commands, packages, README and docs sections) with their risk signals (money, auth and permissions, data loss, user-visible flows, cross-service seams, churn, bug fixes with no test); marks every feature-and-kind cell covered (with the test and what it asserts), thin (tests that can't catch the likely bug, and why), missing (with the search that proved it) or not needed (and why); writes a readable page and a test-coverage.json for import. Use when asked which features lack tests, for a test coverage map or matrix by feature, a test gap analysis or test strategy assessment of a repo, "what tests do we owe?", "where should we add tests?", or to turn test gaps into tickets. Read-only on source and tests; never creates tickets unless the user asks and confirms.
+---
+
+# feature-test-coverage
+
+Answer two questions about a whole repo: **which kinds of test reach each feature, and which tests does each feature
+still owe?** The output is a page a team reads and a `test-coverage.json` its tracker can import, not test code. To
+write an owed test, hand its work item to the matching skill (`unit-tests`, `component-tests`, `integration-tests`,
+`e2e-tests`). For one branch's change, use `plan-tests`; to prove with breaks where a bug would get past the suite,
+use `audit`.
+
+Every claim in the output has evidence: **covered** names the test and what it asserts, **thin** says why the test
+can't catch the likely bug, **missing** names the search that found nothing, **not needed** gives the reason. Don't
+change any source or test file; check `git status` before you report.
+
+## 1. Learn how this repo tests, and find every test
+
+Read the runners and their configs first: `package.json` scripts and workspaces, `vitest`/`jest`/`mocha`/
+`playwright`/`cypress` configs (`testDir`, `testMatch`, `include`, `roots`, `projects`), `pytest.ini`/`pyproject.toml`
+(`testpaths`, `python_files`), `go test`, `*.csproj` test projects, and the CI workflows (`.github/workflows`, etc.),
+which often run suites the scripts don't. **These say where the tests are; folder names don't.** Then sweep the whole
+repo (not just `test/`) for files that use a test framework, excluding `node_modules`, `vendor`, build output:
+
+```
+grep -rlE "from ['\"](node:test|vitest|@jest/globals|@playwright/test|cypress|mocha|chai|supertest)|require\(['\"](node:test|assert|chai)|^\s*(describe|it|test)\(|def test_|@pytest|\[(Fact|Test|TestMethod)\]|func Test" \
+  --include='*.[cm]js' --include='*.js' --include='*.ts' --include='*.tsx' --include='*.py' --include='*.cs' --include='*.go' . \
+  | grep -vE "node_modules|/dist/|/build/|/vendor/"
+```
+
+Tests hide next to the source, in folders with house names, under file suffixes no default config looks for, and in
+other packages of a monorepo: trust the configs and the sweep, not the folder names. Every file the sweep finds goes
+into one list, with its kind (from what it does, not its folder: see section 4) and whether a runner collects it (a
+file no config or script matches never runs: it covers nothing, and that is a finding).
+
+## 2. Find the features
+
+Build the feature list from the repo itself, from every source that applies, then merge duplicates:
+
+- **What it promises**: README sections, `docs/`, API specs (OpenAPI, GraphQL schema), the changelog. A documented
+  feature is a feature even before you find its code. **The spec says what's right; the code says what was done.**
+- **Doors in**: HTTP routes and handlers, pages and UI routes, CLI commands and `bin` entries, `package.json` scripts
+  the team runs (`migrate`, `export`), queue consumers, scheduled jobs, exported functions of a library.
+- **Units of deployment**: services, apps, packages in a monorepo.
+
+One feature is something a user, caller or operator would name ("Invoices", "Password reset", "Nightly export"), not
+a file. Give each an `id`, a `name`, its **entry points** (files, routes, commands) and its **spec** (where its
+expected behaviour is written, or "none found"). Mark internal features (no UI, run by the team) as such. A person
+should be able to read the list and say "yes, that's our product"; list anything you left out and why.
+
+## 3. Rank the risk
+
+For each feature, note the signals that apply. How much testing a feature needs depends on what a bug would cost, how
+often the code changes, and how long and complex it is to live with, not on a coverage target.
+
+| Signal | Look for |
+|---|---|
+| Money | prices, totals, discounts, refunds, payouts, tax, currency, rounding |
+| Auth and permissions | sign-in, tokens, roles, admin routes, ownership checks ("user B on user A's order") |
+| Data loss or corruption | deletes, migrations, imports, overwrites, idempotency, concurrent writes |
+| User-visible flows | the journeys a user can't finish if it breaks (sign up, check out, pay) |
+| Cross-service seams | one service calling, publishing to, or sharing a store with another |
+| Churn | `git log --since="6 months ago" --name-only --format= \| sort \| uniq -c \| sort -rn \| head -30` |
+| Bug fixes with no test | `git log -i -E --grep='fix\|bug\|regress\|hotfix' --name-only`: a fix commit that touched no test file is a bug that can come back |
+| Incidents and open bugs | the issue tracker, if you can read it; a feature that broke in the field owes the test that would have caught it |
+
+Give each feature a level, **critical / high / medium / low**, with the signals as the reason. Money or permissions
+with no real tests is critical.
+
+## 4. Decide each feature × kind
+
+The kinds and the rule for picking one are `plan-tests`' (section 4): **unit** for logic in one function, **component**
+for one piece run for real through its user's door, **integration** for an effect across services, **story** for a
+visual state (only if the repo has Storybook or similar), **E2E** for a user journey across pages that only holds
+together in a real browser. Prefer the lowest kind that would fail if the behaviour broke. Decide which kinds the
+feature needs before you look at what exists:
+
+- a rule, calculation, boundary or parser owes **unit** cases (a limit in the spec owes just under, at and just over);
+- every door (endpoint, UI component, CLI command) owes **component** tests of its contract, including its errors and
+  who may call it;
+- **integration** only where the feature's effect crosses a service boundary;
+- **E2E** only for the feature's critical user journey, and only if it has a UI; keep them few.
+
+Then mark each cell:
+
+- **covered**: you **read** a test that would fail if this feature's behaviour of this kind broke. Name the file (and
+  test) and say what it asserts. A file name, a `describe` title or a coverage percentage is not evidence.
+- **thin**: tests exist but can't catch the likely bug. Say why, for example: only the happy path; one side of a
+  boundary, or a value far from it; truthy-only or "doesn't throw" assertions; the expected value computed with the
+  code's own constants; **the seam or check that matters is mocked or stubbed** (the only test of a cross-service
+  effect fakes the other service; a security check is stubbed to pass); skipped, `.only` elsewhere, or not collected by
+  any runner.
+- **missing**: no test reaches it. **Name the search**: the pattern and the places (every test location from section
+  1, not only `test/`). Search by function, route, message, component and feature words before you say missing.
+- **not needed**: say why ("no UI, so no E2E"; "one service, so no integration"; "no Storybook in this repo").
+
+Coverage that only passes through doesn't count for a lower kind: an E2E journey that happens to cross a rule at one
+value doesn't cover the rule's boundaries (unit). It covers the journey (E2E). When the code disagrees with the
+spec, record a **mismatch** (both quotes, file and line) and plan the test for the spec's value.
+
+## 5. Turn each owed cell into a work item
+
+Each **missing** or **thin** cell that a likely bug could slip through becomes a work item. Closing every gap is not
+the goal: don't owe tests for getters, constants, framework code or kinds the feature doesn't need.
+
+| Field | What goes in it |
+|---|---|
+| `title` | what the test proves, in the team's words ("An invoice's credits never exceed its total") |
+| `feature`, `kind` | the feature id and one kind |
+| `must_assert` | exact inputs and expected results **from the spec, quoted**, never read off the code: boundaries on both sides, error status and message, who may and may not |
+| `where` | the file, following this repo's conventions (folder, naming, runner, helpers); a new folder only if the kind has none yet, and say so |
+| `why` | the risk: the signals, and the bug that would ship (cite the fix commit if one had no test) |
+| `size` | XS (one assertion in an existing file), S (a new file of a few tests), M (new setup: a second service, a fixture), L (new tooling: a runner or environment the repo lacks) |
+| `acceptance_criteria` | runs in the repo's test command; passes on correct code; **fails on a named break** ("fails if `>=` goes back to `>`"); for thin cells, the fix to the existing test |
+| `priority` | 1 is first |
+
+**Prioritise by risk**: critical features first, then gaps where a fix commit added no test, then the rest by risk
+level; within a level, cheaper items first. Group behaviours of one feature and kind into one item; merge XS items that
+go in the same file. Keep thin-cell items as edits to the existing test, not a second test beside it.
+
+## 6. Output
+
+Write two files (or the paths the user names):
+
+**`TEST-COVERAGE.md`**: one sentence first (features found, cells covered / thin / missing, items owed, the most
+serious gap). Then the **feature list** with entry points and risk; the **matrix** (features down, kinds across: ✅
+covered, ⚠️ thin, ❌ missing, — not needed), each cell linked to its evidence or reason below it; the **owed work items
+in priority order**; then **Mismatches**, **Questions** (where the spec is silent), **Where tests live** (including the
+unusual places you found) and **Not assessed**.
+
+**`test-coverage.json`**:
+
+```json
+{
+  "repo": "billing", "commit": "<sha>",
+  "kinds": ["unit", "component", "integration", "story", "e2e"],
+  "features": [{ "id": "credits", "name": "Invoice credits", "entry_points": ["src/credits/apply.ts", "POST /invoices/:id/credits"],
+                 "spec": ["docs/credits.md"], "internal": false,
+                 "risk": { "level": "critical", "signals": ["money", "permissions", "fix BILL-88 added no test"] } }],
+  "matrix": [{ "feature": "credits", "kind": "unit", "status": "missing", "evidence": [],
+               "searched": "grep -rli 'credit' over src/**/*.test.ts and tests/: no matches", "reason": "no tests" },
+             { "feature": "credits", "kind": "component", "status": "thin",
+               "evidence": [{ "file": "tests/api/credits.test.ts", "test": "applies a credit", "asserts": "201 only" }],
+               "reason": "happy path only: no over-the-total case, no non-owner caller" }],
+  "work_items": [{ "id": "TC-1", "priority": 1, "title": "An invoice's credits never exceed its total",
+                   "feature": "credits", "kind": "unit", "must_assert": ["credits of $60 then $50 on a $100 invoice: the second is rejected"],
+                   "where": "src/credits/apply.test.ts", "spec": "docs/credits.md",
+                   "why": "money; BILL-88 fixed this bug with no test", "size": "S",
+                   "acceptance_criteria": ["fails if the check compares one credit with the total"], "labels": ["test-gap", "unit"] }]
+}
+```
+
+One matrix row per feature and kind (`story` is `not-needed` when the repo has no story tool). `status` is one of
+`covered`, `thin`, `missing`, `not-needed`; `kind` one of the five kinds.
+
+**Tracker tickets**: never create them yourself. Offer to. If the user asks, show the list you'd create (title,
+priority, labels) and check for existing tickets with the same title first; create only after they confirm, with the
+tracker tool you have (Jira, GitHub Issues). Each ticket's description holds `must_assert`, `where`, `why` and the
+acceptance criteria.
+
+Finish with the commands you ran and confirmation that `git status` shows nothing changed but the two output files.
+
+Background and sources: `docs/research/feature-test-coverage.md` in the qa-tooling repo.

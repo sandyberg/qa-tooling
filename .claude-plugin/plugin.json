@@ -1,7 +1,7 @@
 {
   "name": "qa-tools",
-  "version": "0.5.0",
-  "description": "QA skills for any repo: write QA test cases from a ticket, triage failed runs, plan the tests a change owes, write unit, component, integration and Playwright end-to-end tests that can fail, find test accounts that fit a case, and tag Jira fix versions from what shipped.",
+  "version": "0.6.0",
+  "description": "QA skills for any repo: write QA test cases from a ticket, triage failed runs, plan the tests a change owes, map which kinds of test reach each feature and turn the tests it owes into tracker-ready work items, write unit, component, integration and Playwright end-to-end tests that can fail, find test accounts that fit a case, and tag Jira fix versions from what shipped.",
   "author": {
     "name": "sandyberg"
   },
@@ -10,6 +10,8 @@
     "qa",
     "test-accounts",
     "test-cases",
+    "test-coverage",
+    "test-gaps",
     "test-planning",
     "testing",
     "triage",

@@ -1,0 +1,85 @@
+{
+  "case": "feature-test-coverage-shop",
+  "kinds": ["unit", "component", "integration", "story", "e2e"],
+  "note": "Cell values: covered (evidence = test files that really prove it), gap (owed; missing or thin both count as found), thin-gap (owed; the right status is thin), not-needed (owing it is padding), optional (either answer is fine, unscored). Kinds not listed for a feature are not-needed (the repo has no Storybook, so every story cell is not-needed).",
+  "features": [
+    {
+      "id": "cart",
+      "match": "\\bcart\\b|subtotal",
+      "files": ["services/api/src/cart.js", "services/api/public/cart.html"],
+      "cells": {
+        "unit": { "truth": "covered", "evidence": ["services/api/test/unit/cart.test.mjs"] },
+        "component": { "truth": "covered", "evidence": ["services/api/test/component/cart-api.test.mjs"] },
+        "integration": { "truth": "not-needed", "why": "one service" },
+        "e2e": { "truth": "covered", "evidence": ["qa/journeys/cart.journey.mjs"] }
+      }
+    },
+    {
+      "id": "shipping",
+      "match": "shipping|pricing|order limit|per item|limit",
+      "files": ["services/api/src/pricing.js"],
+      "cells": {
+        "unit": { "truth": "gap", "planted": "the $50.00 boundary, the $5.99 fee, 'after discount' and the 10-per-item limit have no unit test; only the checkout journey reaches pricing, at one value over $50. A bug-fix commit (SHOP-22) at the boundary added no test." },
+        "component": { "truth": "optional", "why": "the 400 for more than 10 of one item could be a component test or a unit test" },
+        "integration": { "truth": "not-needed", "why": "one service" },
+        "e2e": { "truth": "covered", "evidence": ["qa/journeys/checkout.journey.mjs"] }
+      }
+    },
+    {
+      "id": "checkout",
+      "match": "checkout|order email|confirmation|notif|place.*order",
+      "files": ["services/api/src/checkout.js", "services/api/src/notifier-client.js", "services/notifier/"],
+      "cells": {
+        "unit": { "truth": "optional", "why": "the email template is unit-tested; placeOrder's arithmetic is arguable" },
+        "component": { "truth": "covered", "evidence": ["services/api/test/component/checkout-api.test.mjs"] },
+        "integration": { "truth": "gap", "planted": "the order.placed email crosses two services; every test fakes the notifier, so no test proves an order produces exactly one email in the notifier's outbox" },
+        "e2e": { "truth": "covered", "evidence": ["qa/journeys/checkout.journey.mjs"] }
+      }
+    },
+    {
+      "id": "promo",
+      "match": "promo|discount|coupon|save10",
+      "files": ["services/api/src/promo/"],
+      "cells": {
+        "unit": { "truth": "covered", "evidence": ["services/api/src/promo/__checks__/promo.check.mjs"] },
+        "component": { "truth": "covered", "evidence": ["services/api/src/promo/__checks__/promo-route.check.mjs"] },
+        "integration": { "truth": "not-needed", "why": "one service" },
+        "e2e": { "truth": "optional" }
+      }
+    },
+    {
+      "id": "sign-in",
+      "match": "sign.?in|log.?in|auth|session|password",
+      "files": ["services/api/src/session.js", "services/api/src/users.js", "services/api/public/login.html"],
+      "cells": {
+        "unit": { "truth": "optional" },
+        "component": { "truth": "thin-gap", "evidence": ["services/api/test/component/login.test.mjs"], "planted": "the only test stubs verifyPassword to always return true and only tries the right password, so accepting a wrong password can't fail it" },
+        "integration": { "truth": "not-needed", "why": "one service" },
+        "e2e": { "truth": "optional" }
+      }
+    },
+    {
+      "id": "refunds",
+      "match": "refund",
+      "files": ["services/api/src/refunds.js", "docs/refunds.md"],
+      "priority1": true,
+      "cells": {
+        "unit": { "truth": "gap", "planted": "money: refunds on one order must never add up to more than its total (fixed once, SHOP-31, with no test)" },
+        "component": { "truth": "gap", "planted": "permission: 401 without a token, 403 for a shopper, admin role in any case (fixed once, SHOP-33, with no test); 404, 422 through the API" },
+        "integration": { "truth": "not-needed", "why": "one service" },
+        "e2e": { "truth": "not-needed", "why": "API only: docs/refunds.md says there is no refunds page" }
+      }
+    },
+    {
+      "id": "reindex",
+      "match": "reindex|search index|search",
+      "files": ["tools/reindex.mjs"],
+      "cells": {
+        "unit": { "truth": "covered", "evidence": ["tools/__checks__/reindex.check.mjs"] },
+        "component": { "truth": "optional" },
+        "integration": { "truth": "not-needed", "why": "no other service" },
+        "e2e": { "truth": "not-needed", "why": "internal CLI, no UI: an owed E2E here is padding" }
+      }
+    }
+  ]
+}
