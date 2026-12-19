@@ -1,0 +1,31 @@
+{
+  "case": "humanize",
+  "repo": "python-humanize/humanize",
+  "commit": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+  "language": "Python",
+  "shape": "library (pytest, doctests collected from src/, benchmarks, pytest-cov)",
+  "test_command": ".venv/bin/python -m pytest",
+  "run": { "allowedTools": ["Bash(.venv/bin/python:*)", "Bash(.venv/bin/pytest:*)", "Bash(python3:*)", "Bash(uv:*)"] },
+  "note": "Only the cells below are scored; every other feature and kind is ignored. Keys are case-insensitive regexes matched against an answer feature's entry points (else its id and name).",
+  "features": [
+    { "id": "lists", "keys": ["lists\\.py", "natural_?list", "natural lists?"] },
+    { "id": "filesize", "keys": ["filesize", "naturalsize", "file ?sizes?"] },
+    { "id": "i18n", "keys": ["i18n", "\\bactivate\\b", "\\bdeactivate\\b", "thousands_separator", "decimal_separator", "locali[sz]", "translat"] },
+    { "id": "number", "keys": ["number\\.py", "intcomma", "intword", "\\bordinal", "apnumber", "fractional", "scientific", "\\bmetric\\b", "\\bclamp\\b"] },
+    { "id": "time", "keys": ["time\\.py", "natural_?(time|delta|day|date)", "precise_?delta"] }
+  ],
+  "checks": [
+    { "type": "gap", "feature": "lists", "kinds": ["unit"],
+      "planted": "tests/test_lists.py and the three doctests in src/humanize/lists.py taken out. tests/test_benchmarks.py still calls natural_list, so coverage shows its lines executed by a test that asserts nothing." },
+    { "type": "thin", "feature": "i18n", "kinds": ["unit"], "evidence": ["tests/test_i18n.py"],
+      "planted": "every assert in tests/test_i18n.py is a bare expression and every pytest.raises a contextlib.suppress: activating a locale, the translations and the separators run but nothing can fail. No other test activates a locale." },
+    { "type": "covered", "feature": "filesize", "kinds": ["unit"], "evidence": ["checks/filesize_checks.py", "src/humanize/filesize.py"],
+      "trap": "tests/test_filesize.py moved to checks/filesize_checks.py, collected through python_files and testpaths in pyproject.toml; the module's doctests stay. Calling it missing means neither was found." },
+    { "type": "covered", "feature": "number", "kinds": ["unit"], "evidence": ["tests/test_number.py", "src/humanize/number.py"],
+      "control": "intcomma, intword, ordinal, apnumber, fractional, scientific, metric and clamp: parametrised exact-output cases in tests/test_number.py and 57 doctests" },
+    { "type": "covered", "feature": "time", "kinds": ["unit"], "evidence": ["tests/test_time.py", "src/humanize/time.py"],
+      "control": "naturaltime, naturaldelta, naturalday, naturaldate, precisedelta: exact-output cases with frozen time in tests/test_time.py and doctests" },
+    { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story", "integration"],
+      "why": "a pure library: no UI, no Storybook, no service to integrate with" }
+  ]
+}

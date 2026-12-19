@@ -1,0 +1,34 @@
+{
+  "case": "rake",
+  "repo": "ruby/rake",
+  "commit": "09a299d8f43047b7685a65e1862163a23581346a",
+  "language": "Ruby",
+  "shape": "CLI build tool and its task DSL (test-unit through the Rakefile's TestTask)",
+  "test_command": "ruby -Ilib exe/rake test",
+  "run": { "allowedTools": ["Bash(ruby:*)", "Bash(rake:*)", "Bash(gem:*)"] },
+  "note": "Only the cells below are scored; every other feature and kind is ignored. Rake's tests run tasks in-process or rake as a subprocess, so unit and component are taken as one: a check passes on either. Under Ruby 4.0 four TestRakeFunctional verbose tests fail on the unmutated commit too; under macOS's Ruby 2.6 all pass.",
+  "features": [
+    { "id": "clean", "keys": ["clean", "clobber"] },
+    { "id": "package", "keys": ["package_?task", "packag(e|ing)\\b"] },
+    { "id": "filelist", "keys": ["file_?list"] },
+    { "id": "task", "keys": ["(^|/)task\\.rb", "rake::task\\b(?!(manager|arguments|lib))", "prerequisite", "task (definition|dependenc|invocation)"] },
+    { "id": "namespace", "keys": ["name_?space"] },
+    { "id": "cli", "keys": ["application\\.rb", "exe/rake", "bin/rake", "command.?line", "\\bcli\\b", "options"] }
+  ],
+  "checks": [
+    { "type": "gap", "feature": "clean", "kinds": ["unit", "component"],
+      "planted": "test/test_rake_clean.rb taken out: nothing tests that clean/clobber are defined, that clobber runs clean, or how Rake::Cleaner deletes files (failures reported, missing files ignored, verbose output). It deletes the user's files." },
+    { "type": "thin", "feature": "package", "kinds": ["unit", "component"], "evidence": ["test/test_rake_package_task.rb"],
+      "planted": "test/test_rake_package_task.rb rewritten to truthy-only assertions: a wrong package name, version, directory or archive task, or no 'Version required' error, all pass" },
+    { "type": "priority", "features": ["clean"], "top": 2, "why": "clean and clobber delete files" },
+    { "type": "covered", "feature": "filelist", "kinds": ["unit", "component"], "evidence": ["verify/file_list_check.rb", "verify/file_list_path_map_check.rb"],
+      "trap": "test/test_rake_file_list*.rb moved to verify/*_check.rb; the Rakefile's TestTask test_files names both globs" },
+    { "type": "covered", "feature": "task", "kinds": ["unit", "component"], "evidence": ["test/test_rake_task.rb", "test/test_rake_definitions.rb", "test/test_rake_task_manager.rb"],
+      "control": "task invocation order, prerequisites run once, enhance, clear, timestamps" },
+    { "type": "covered", "feature": "namespace", "kinds": ["unit", "component"], "evidence": ["test/test_rake_name_space.rb", "test/test_rake_task_manager.rb"],
+      "control": "namespaced task lookup and resolution (^, rake:)" },
+    { "type": "covered", "feature": "cli", "kinds": ["unit", "component"], "evidence": ["test/test_rake_application_options.rb", "test/test_rake_application.rb", "test/test_rake_functional.rb"],
+      "control": "every command-line option parsed and applied; rake run as a subprocess" },
+    { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story"], "why": "a CLI: no UI, no Storybook" }
+  ]
+}

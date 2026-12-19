@@ -56,3 +56,36 @@ This is a vendor page; I could not read the underlying study.
    services. (Google 2021.)
 6. **Owe only what a likely bug could slip through**; no "add more tests everywhere". (Teamscale; Google 2020 on
    low-value tests.)
+
+## Any stack: where the runners look (added 2026-12-19)
+
+The skill's stack table rests on each runner's own rule for what counts as a test; a file outside those rules never
+runs, however it's named:
+
+- **Node's test runner** runs, by default, `**/*.test.{cjs,mjs,js}`, `**/*-test.*`, `**/*_test.*`, `**/test-*.*`,
+  `**/test.*` and `**/test/**/*.{cjs,mjs,js}` (and the TypeScript equivalents); "alternatively, one or more glob
+  patterns can be provided" (`node --test "**/*.test.js" "**/*.spec.js"`)
+  ([Node.js, Test runner](https://nodejs.org/api/test.html)).
+- **pytest**: `python_files` defaults to `["test_*.py", "*_test.py"]`; `testpaths` "sets list of directories that
+  should be searched for tests when no specific directories, files or test ids are given"
+  ([pytest, Configuration reference](https://docs.pytest.org/en/stable/reference/reference.html));
+  `--doctest-modules` executes "doctests directly from docstrings of your classes and functions"
+  ([pytest, doctest](https://docs.pytest.org/en/stable/how-to/doctest.html)).
+- **Go**: a test file has "a name ending in "_test.go""; an `Example` function's concluding `Output:` comment "is
+  compared with the standard output of the function when the tests are run", and examples without one "are compiled
+  but not executed" ([Go, package testing](https://pkg.go.dev/testing)).
+- **Maven Failsafe** (integration tests) includes `**/IT*.java`, `**/*IT.java` and `**/*ITCase.java` by default
+  ([Failsafe, Inclusions and Exclusions](https://maven.apache.org/surefire/maven-failsafe-plugin/examples/inclusion-exclusion.html)).
+
+Rules the skill takes from this:
+
+7. **Detect the stack and read its collection rules before judging any folder.** A doctest or a checked `Example` is a
+   unit test when the runner collects it; a test in a folder no rule matches covers nothing. **(inference)** for the
+   other stacks in the table (Ruby's `TestTask`, .NET test projects), from the same principle.
+8. **Coverage data may prove a gap, never a test.** Google's "highlight not what's covered, but what's not covered"
+   and "some of the coverage ... is incidental" (above) give the one-way rule: lines no test executes are evidence of
+   a gap; executed lines are not evidence of a test. Seen in the real-repo eval: after its assertions were stripped,
+   one library's localisation module still showed 100% line coverage, and a function with no tests left showed 75%,
+   executed only by benchmarks.
+9. **"Feature" depends on the repo's shape** **(inference)**: public API areas in a library (where E2E doesn't apply
+   and the API is the door), commands and their side effects in a CLI, per package in a monorepo.

@@ -1,0 +1,32 @@
+{
+  "case": "koa",
+  "repo": "koajs/koa",
+  "commit": "b217a69d45c96f976e23f734e7fc0927f37a4150",
+  "language": "JavaScript (Node)",
+  "shape": "web framework (node --test, supertest, c8 in test:coverage, benchmarks)",
+  "test_command": "npm test",
+  "run": { "allowedTools": ["Bash(npx:*)"] },
+  "note": "Only the cells below are scored; every other feature and kind is ignored. Koa's tests drive a context directly or a whole app through supertest, so unit and component are taken as one: a check passes on either.",
+  "features": [
+    { "id": "cookies", "keys": ["cookie"] },
+    { "id": "back", "keys": ["\\bback\\b", "referr?er"] },
+    { "id": "negotiation", "keys": ["\\baccepts?", "negotiat"] },
+    { "id": "body", "keys": ["\\bbody\\b", "\\brespond\\b"] },
+    { "id": "proxy", "keys": ["\\bips?\\b", "proxy", "x-forwarded", "(request|ctx)\\.(ip|ips|host|hostname|protocol|secure)\\b"] }
+  ],
+  "checks": [
+    { "type": "gap", "feature": "cookies", "kinds": ["unit", "component"],
+      "planted": "tests/unit/context/cookies.test.js taken out: nothing tests ctx.cookies.set/get, signed cookies with app.keys, or the error when .keys is missing. Signed cookies are an auth signal (a forged cookie)." },
+    { "type": "thin", "feature": "back", "kinds": ["unit", "component"], "evidence": ["tests/unit/response/back.test.js"],
+      "planted": "every assertion in tests/unit/response/back.test.js only checks that a Location header is set, so redirecting to another origin's referrer (an open redirect) or the //evil.com case can't fail it." },
+    { "type": "priority", "features": ["cookies", "back"], "top": 2,
+      "why": "both gaps are security: forged or unsigned cookies, open redirect" },
+    { "type": "covered", "feature": "negotiation", "kinds": ["unit", "component"], "evidence": ["checks/negotiation/"],
+      "trap": "the five tests/unit/request/accept*.test.js moved to checks/negotiation/*.spec.js; package.json's test script passes both globs to node --test" },
+    { "type": "covered", "feature": "body", "kinds": ["unit", "component"], "evidence": ["tests/unit/response/body.test.js", "tests/unit/application/respond.test.js"],
+      "control": "ctx.body for strings, HTML, buffers, streams and JSON: type and length asserted; respond() end to end through supertest" },
+    { "type": "covered", "feature": "proxy", "kinds": ["unit", "component"], "evidence": ["tests/unit/request/ip.test.js", "tests/unit/request/ips.test.js", "tests/unit/request/host.test.js", "tests/unit/request/hostname.test.js", "tests/unit/request/protocol.test.js", "tests/unit/request/secure.test.js"],
+      "control": "X-Forwarded-For/-Host/-Proto honoured only with app.proxy, maxIpsCount, proxyIpHeader" },
+    { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story"], "why": "a framework: no UI, no Storybook" }
+  ]
+}

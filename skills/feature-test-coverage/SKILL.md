@@ -1,6 +1,6 @@
 ---
 name: feature-test-coverage
-description: Map a whole repo's features to the kinds of test that reach them (unit, component, integration, story, E2E) and list the tests each feature still owes, as tracker-ready work items in risk order. Finds the features from the repo itself (routes, pages, services, CLI commands, packages, README and docs sections) with their risk signals (money, auth and permissions, data loss, user-visible flows, cross-service seams, churn, bug fixes with no test); marks every feature-and-kind cell covered (with the test and what it asserts), thin (tests that can't catch the likely bug, and why), missing (with the search that proved it) or not needed (and why); writes a readable page and a test-coverage.json for import. Use when asked which features lack tests, for a test coverage map or matrix by feature, a test gap analysis or test strategy assessment of a repo, "what tests do we owe?", "where should we add tests?", or to turn test gaps into tickets. Read-only on source and tests; never creates tickets unless the user asks and confirms.
+description: Map a whole repo's features to the kinds of test that reach them (unit, component, integration, story, E2E) and list the tests each feature still owes, as tracker-ready work items in risk order. Works on any stack (JS/TS, Python, Go, Java/Kotlin, Ruby, .NET) and any shape of repo (app, service, library, CLI, monorepo). Finds the features from the repo itself (routes, pages, services, CLI commands, packages, README and docs sections) with their risk signals (money, auth and permissions, data loss, user-visible flows, cross-service seams, churn, bug fixes with no test); marks every feature-and-kind cell covered (with the test and what it asserts), thin (tests that can't catch the likely bug, and why), missing (with the search that proved it) or not needed (and why); writes a readable page and a test-coverage.json for import. Use when asked which features lack tests, for a test coverage map or matrix by feature, a test gap analysis or test strategy assessment of a repo, "what tests do we owe?", "where should we add tests?", or to turn test gaps into tickets. Read-only on source and tests; never creates tickets unless the user asks and confirms.
 ---
 
 # feature-test-coverage
@@ -17,16 +17,27 @@ change any source or test file; check `git status` before you report.
 
 ## 1. Learn how this repo tests, and find every test
 
-Read the runners and their configs first: `package.json` scripts and workspaces, `vitest`/`jest`/`mocha`/
-`playwright`/`cypress` configs (`testDir`, `testMatch`, `include`, `roots`, `projects`), `pytest.ini`/`pyproject.toml`
-(`testpaths`, `python_files`), `go test`, `*.csproj` test projects, and the CI workflows (`.github/workflows`, etc.),
-which often run suites the scripts don't. **These say where the tests are; folder names don't.** Then sweep the whole
-repo (not just `test/`) for files that use a test framework, excluding `node_modules`, `vendor`, build output:
+**Detect the stack first.** List the build files at the root and one level down (`package.json`, `pyproject.toml`,
+`go.mod`, `pom.xml`, `build.gradle*`, `Gemfile`, `*.sln`/`*.csproj`, workspace files such as `pnpm-workspace.yaml` or
+`go.work`): each one is a project with its own runner, and a repo with several is a monorepo. For each, read what
+decides which tests run:
+
+| Stack | Read | A test is | Integration and E2E often live in |
+|---|---|---|---|
+| JS/TS | `package.json` scripts, `vitest`/`jest`/`mocha`/`playwright`/`cypress` configs (`include`, `testMatch`, `testDir`, `projects`), the globs passed to `node --test` | `*.test.*`, `*.spec.*`, `__tests__/`, `test/` | a second config or script (`test:e2e`), `e2e/`, the Playwright `testDir` |
+| Python | `[tool.pytest*]` in `pyproject.toml`, `pytest.ini`, `setup.cfg`, `tox.ini`, `noxfile.py` (`testpaths`, `python_files`, `addopts`) | `test_*.py`, `*_test.py`, `unittest` classes; doctests if `--doctest-modules` | markers (`-m integration`), `tests/integration/` |
+| Go | `go.mod` per module, the `Makefile` or CI's `go test` line | `*_test.go` beside the code; `Example*` funcs with `// Output:` | files behind a build tag (`//go:build integration`) |
+| Java/Kotlin | `pom.xml` (Surefire, Failsafe), `build.gradle*` (`sourceSets`, test tasks) | `src/test/**`: `*Test`, `*Tests` | `*IT` (Failsafe), `src/integrationTest/`, Testcontainers |
+| Ruby | `Rakefile` (`TestTask` `test_files`/`pattern`), `.rspec`, `spec_helper.rb` | `test/**/test_*.rb`, `spec/**/*_spec.rb` | `spec/system/`, `spec/features/` (Capybara) |
+| .NET | the solution and each `*.csproj` that references a test SDK | `[Fact]`, `[Test]`, `[TestMethod]` | `*.IntegrationTests` projects, `WebApplicationFactory` |
+
+Then read the CI workflows (`.github/workflows`, etc.), which often run suites, tags or markers the local scripts
+don't. **The configs say where the tests are; folder names don't.** Then sweep the whole repo (not just `test/`) for
+files that use a test framework, skipping dependencies and build output:
 
 ```
-grep -rlE "from ['\"](node:test|vitest|@jest/globals|@playwright/test|cypress|mocha|chai|supertest)|require\(['\"](node:test|assert|chai)|^\s*(describe|it|test)\(|def test_|@pytest|\[(Fact|Test|TestMethod)\]|func Test" \
-  --include='*.[cm]js' --include='*.js' --include='*.ts' --include='*.tsx' --include='*.py' --include='*.cs' --include='*.go' . \
-  | grep -vE "node_modules|/dist/|/build/|/vendor/"
+grep -rlIE "from ['\"](node:test|vitest|@jest/globals|@playwright/test|cypress|mocha|chai|supertest)|require\(['\"](node:test|assert|chai)|^\s*(describe|it|test)[ (]|def test_|@pytest|^\s*>>> |func (Test|Example)|@(Test|ParameterizedTest)\b|\[(Fact|Theory|Test|TestMethod)\]|< (Minitest::Test|Test::Unit::TestCase)|RSpec\.describe" \
+  --exclude-dir={node_modules,.git,.venv,venv,vendor,dist,build,target,bin,obj} .
 ```
 
 Tests hide next to the source, in folders with house names, under file suffixes no default config looks for, and in
@@ -34,19 +45,37 @@ other packages of a monorepo: trust the configs and the sweep, not the folder na
 into one list, with its kind (from what it does, not its folder: see section 4) and whether a runner collects it (a
 file no config or script matches never runs: it covers nothing, and that is a finding).
 
+**Coverage data, if the repo already has it.** If a script, config or CI job already measures coverage (`c8`, `nyc`,
+`jest --coverage`, `vitest --coverage`, `pytest --cov`/coverage.py, `go test -cover`, JaCoCo, SimpleCov, coverlet), you
+may run that command, with its report written outside the repo or to an ignored path. Use it one way only: **lines of a
+feature that no test executes prove a gap** (cite the file and lines). **Executed lines never prove a feature is
+tested**: a broad test, a benchmark or a smoke run executes code without asserting on it (incidental coverage), so a
+cell is covered only by a test you read. Don't install a coverage tool or dependencies the repo hasn't set up; say what
+you couldn't run under **Not assessed**.
+
 ## 2. Find the features
 
 Build the feature list from the repo itself, from every source that applies, then merge duplicates:
 
 - **What it promises**: README sections, `docs/`, API specs (OpenAPI, GraphQL schema), the changelog. A documented
   feature is a feature even before you find its code. **The spec says what's right; the code says what was done.**
-- **Doors in**: HTTP routes and handlers, pages and UI routes, CLI commands and `bin` entries, `package.json` scripts
-  the team runs (`migrate`, `export`), queue consumers, scheduled jobs, exported functions of a library.
+- **Doors in**: HTTP routes and handlers, pages and UI routes, CLI commands and their entry points, tasks the team
+  runs (`package.json` scripts, `Makefile` or `Rakefile` targets: `migrate`, `export`), queue consumers, scheduled
+  jobs, a library's public exports (`__all__`, `index` exports, exported Go names, public classes).
 - **Units of deployment**: services, apps, packages in a monorepo.
 
 One feature is something a user, caller or operator would name ("Invoices", "Password reset", "Nightly export"), not
-a file. Give each an `id`, a `name`, its **entry points** (files, routes, commands) and its **spec** (where its
-expected behaviour is written, or "none found"). Mark internal features (no UI, run by the team) as such. A person
+a file. What that is depends on what the repo is:
+
+- **app or service**: journeys, pages, endpoints, consumers and jobs;
+- **library or framework**: public API areas, a module or a family of exported names callers use together
+  ("Retry policy", "CSV export"), found from the exports, the docs and the README's sections;
+- **CLI or tool**: commands, flag groups and the side effects they have (files written, deleted, sent);
+- **monorepo**: features per package or app, each with its `package`; an effect from one package to another is an
+  integration seam.
+
+Give each an `id`, a `name`, its **entry points** (files, exported names, routes, commands) and its **spec** (where
+its expected behaviour is written, or "none found"). Mark internal features (no UI, run by the team) as such. A person
 should be able to read the list and say "yes, that's our product"; list anything you left out and why.
 
 ## 3. Rank the risk
@@ -58,7 +87,8 @@ often the code changes, and how long and complex it is to live with, not on a co
 |---|---|
 | Money | prices, totals, discounts, refunds, payouts, tax, currency, rounding |
 | Auth and permissions | sign-in, tokens, roles, admin routes, ownership checks ("user B on user A's order") |
-| Data loss or corruption | deletes, migrations, imports, overwrites, idempotency, concurrent writes |
+| Data loss or corruption | deletes, migrations, imports, overwrites of the user's files, idempotency, concurrent writes |
+| Untrusted input | parsers, redirects, paths, escaping, signatures: what an attacker or a malformed file can reach |
 | User-visible flows | the journeys a user can't finish if it breaks (sign up, check out, pay) |
 | Cross-service seams | one service calling, publishing to, or sharing a store with another |
 | Churn | `git log --since="6 months ago" --name-only --format= \| sort \| uniq -c \| sort -rn \| head -30` |
@@ -66,7 +96,9 @@ often the code changes, and how long and complex it is to live with, not on a co
 | Incidents and open bugs | the issue tracker, if you can read it; a feature that broke in the field owes the test that would have caught it |
 
 Give each feature a level, **critical / high / medium / low**, with the signals as the reason. Money or permissions
-with no real tests is critical.
+with no real tests is critical. In a library or tool, weigh what a wrong result costs its callers (a corrupted or
+deleted file, an expired token accepted) above how clever the code is. If the history is shallow or squashed, say so
+and rank without churn and fix commits.
 
 ## 4. Decide each feature × kind
 
@@ -78,22 +110,31 @@ feature needs before you look at what exists:
 
 - a rule, calculation, boundary or parser owes **unit** cases (a limit in the spec owes just under, at and just over);
 - every door (endpoint, UI component, CLI command) owes **component** tests of its contract, including its errors and
-  who may call it;
-- **integration** only where the feature's effect crosses a service boundary;
-- **E2E** only for the feature's critical user journey, and only if it has a UI; keep them few.
+  who may call it; a library's door is its public API, which its unit tests already call, so its component cells are
+  not needed unless it has another door (an HTTP handler, a CLI, a plugin hook);
+- **integration** only where the feature's effect crosses a service or package boundary;
+- **E2E** only for the feature's critical user journey, and only if it has a UI; keep them few. A library, a CLI or
+  an API-only service owes none.
+
+Doctests and runnable examples with checked output (Go `Example` funcs) count as unit tests when the runner collects
+them. A benchmark asserts nothing: it covers nothing.
 
 Then mark each cell:
 
 - **covered**: you **read** a test that would fail if this feature's behaviour of this kind broke. Name the file (and
-  test) and say what it asserts. A file name, a `describe` title or a coverage percentage is not evidence.
+  test) and say what it asserts. A file name, a `describe` title, a coverage percentage or executed lines are not
+  evidence.
 - **thin**: tests exist but can't catch the likely bug. Say why, for example: only the happy path; one side of a
   boundary, or a value far from it; truthy-only or "doesn't throw" assertions; the expected value computed with the
   code's own constants; **the seam or check that matters is mocked or stubbed** (the only test of a cross-service
   effect fakes the other service; a security check is stubbed to pass); skipped, `.only` elsewhere, or not collected by
   any runner.
 - **missing**: no test reaches it. **Name the search**: the pattern and the places (every test location from section
-  1, not only `test/`). Search by function, route, message, component and feature words before you say missing.
-- **not needed**: say why ("no UI, so no E2E"; "one service, so no integration"; "no Storybook in this repo").
+  1, not only `test/`). Search by function, route, message, component and feature words before you say missing. Lines
+  that coverage shows no test executes back it up; lines executed only by tests that assert nothing about them (a
+  benchmark, a journey passing through) don't overturn it.
+- **not needed**: say why ("no UI, so no E2E"; "one service, so no integration"; "a library: its API is the door";
+  "no Storybook in this repo").
 
 Coverage that only passes through doesn't count for a lower kind: an E2E journey that happens to cross a rule at one
 value doesn't cover the rule's boundaries (unit). It covers the journey (E2E). When the code disagrees with the
@@ -126,17 +167,18 @@ Write two files (or the paths the user names):
 **`TEST-COVERAGE.md`**: one sentence first (features found, cells covered / thin / missing, items owed, the most
 serious gap). Then the **feature list** with entry points and risk; the **matrix** (features down, kinds across: ✅
 covered, ⚠️ thin, ❌ missing, — not needed), each cell linked to its evidence or reason below it; the **owed work items
-in priority order**; then **Mismatches**, **Questions** (where the spec is silent), **Where tests live** (including the
-unusual places you found) and **Not assessed**.
+in priority order**; then **Mismatches**, **Questions** (where the spec is silent), **Where tests live** (each stack,
+its runner and command, and the unusual places you found) and **Not assessed**.
 
 **`test-coverage.json`**:
 
 ```json
 {
   "repo": "billing", "commit": "<sha>",
+  "stacks": [{ "path": ".", "language": "TypeScript", "runner": "vitest", "command": "npm test" }],
   "kinds": ["unit", "component", "integration", "story", "e2e"],
   "features": [{ "id": "credits", "name": "Invoice credits", "entry_points": ["src/credits/apply.ts", "POST /invoices/:id/credits"],
-                 "spec": ["docs/credits.md"], "internal": false,
+                 "package": ".", "spec": ["docs/credits.md"], "internal": false,
                  "risk": { "level": "critical", "signals": ["money", "permissions", "fix BILL-88 added no test"] } }],
   "matrix": [{ "feature": "credits", "kind": "unit", "status": "missing", "evidence": [],
                "searched": "grep -rli 'credit' over src/**/*.test.ts and tests/: no matches", "reason": "no tests" },
@@ -159,6 +201,7 @@ priority, labels) and check for existing tickets with the same title first; crea
 tracker tool you have (Jira, GitHub Issues). Each ticket's description holds `must_assert`, `where`, `why` and the
 acceptance criteria.
 
-Finish with the commands you ran and confirmation that `git status` shows nothing changed but the two output files.
+Finish with the commands you ran and confirmation that `git status` shows nothing changed but the two output files
+(remove any coverage or cache files your runs left that the repo doesn't ignore).
 
 Background and sources: `docs/research/feature-test-coverage.md` in the qa-tooling repo.

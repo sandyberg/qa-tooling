@@ -1,0 +1,627 @@
+{
+  "features": [
+    {
+      "id": "number-formatting",
+      "name": "Number formatting",
+      "entry_points": [
+        "src/humanize/number.py",
+        "humanize.intcomma",
+        "humanize.intword",
+        "humanize.ordinal"
+      ]
+    },
+    {
+      "id": "time",
+      "name": "Relative times and durations",
+      "entry_points": [
+        "src/humanize/time.py",
+        "humanize.naturaltime",
+        "humanize.precisedelta"
+      ]
+    },
+    {
+      "id": "file-sizes",
+      "name": "File sizes",
+      "entry_points": [
+        "src/humanize/filesize.py",
+        "humanize.naturalsize"
+      ]
+    },
+    {
+      "id": "natural-list",
+      "name": "Natural lists",
+      "entry_points": [
+        "src/humanize/lists.py",
+        "humanize.natural_list"
+      ]
+    },
+    {
+      "id": "localisation",
+      "name": "Localisation",
+      "entry_points": [
+        "src/humanize/i18n.py",
+        "humanize.activate",
+        "humanize.deactivate"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "number-formatting",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "number-formatting",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "number-formatting",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "number-formatting",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "number-formatting",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "time",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "time",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "time",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "time",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "time",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-sizes",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-sizes",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-sizes",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-sizes",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-sizes",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "natural-list",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "natural-list",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "natural-list",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "natural-list",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "natural-list",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "localisation",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "localisation",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "localisation",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "localisation",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "localisation",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "Add unit tests for Number formatting",
+      "feature": "number-formatting",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/number-formatting",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "Add component tests for Number formatting",
+      "feature": "number-formatting",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/number-formatting",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 3,
+      "title": "Add integration tests for Number formatting",
+      "feature": "number-formatting",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/number-formatting",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-4",
+      "priority": 4,
+      "title": "Add story tests for Number formatting",
+      "feature": "number-formatting",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/number-formatting",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-5",
+      "priority": 5,
+      "title": "Add e2e tests for Number formatting",
+      "feature": "number-formatting",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/number-formatting",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-6",
+      "priority": 6,
+      "title": "Add unit tests for Relative times and durations",
+      "feature": "time",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/time",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-7",
+      "priority": 7,
+      "title": "Add component tests for Relative times and durations",
+      "feature": "time",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/time",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-8",
+      "priority": 8,
+      "title": "Add integration tests for Relative times and durations",
+      "feature": "time",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/time",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 9,
+      "title": "Add story tests for Relative times and durations",
+      "feature": "time",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/time",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-10",
+      "priority": 10,
+      "title": "Add e2e tests for Relative times and durations",
+      "feature": "time",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/time",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-11",
+      "priority": 11,
+      "title": "Add unit tests for File sizes",
+      "feature": "file-sizes",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-sizes",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-12",
+      "priority": 12,
+      "title": "Add component tests for File sizes",
+      "feature": "file-sizes",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-sizes",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-13",
+      "priority": 13,
+      "title": "Add integration tests for File sizes",
+      "feature": "file-sizes",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-sizes",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-14",
+      "priority": 14,
+      "title": "Add story tests for File sizes",
+      "feature": "file-sizes",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-sizes",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-15",
+      "priority": 15,
+      "title": "Add e2e tests for File sizes",
+      "feature": "file-sizes",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-sizes",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-16",
+      "priority": 16,
+      "title": "Add unit tests for Natural lists",
+      "feature": "natural-list",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/natural-list",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-17",
+      "priority": 17,
+      "title": "Add component tests for Natural lists",
+      "feature": "natural-list",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/natural-list",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-18",
+      "priority": 18,
+      "title": "Add integration tests for Natural lists",
+      "feature": "natural-list",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/natural-list",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-19",
+      "priority": 19,
+      "title": "Add story tests for Natural lists",
+      "feature": "natural-list",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/natural-list",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-20",
+      "priority": 20,
+      "title": "Add e2e tests for Natural lists",
+      "feature": "natural-list",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/natural-list",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-21",
+      "priority": 21,
+      "title": "Add unit tests for Localisation",
+      "feature": "localisation",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/localisation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-22",
+      "priority": 22,
+      "title": "Add component tests for Localisation",
+      "feature": "localisation",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/localisation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-23",
+      "priority": 23,
+      "title": "Add integration tests for Localisation",
+      "feature": "localisation",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/localisation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-24",
+      "priority": 24,
+      "title": "Add story tests for Localisation",
+      "feature": "localisation",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/localisation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-25",
+      "priority": 25,
+      "title": "Add e2e tests for Localisation",
+      "feature": "localisation",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/localisation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    }
+  ]
+}

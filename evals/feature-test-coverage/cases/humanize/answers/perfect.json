@@ -1,0 +1,32 @@
+{
+  "features": [
+    { "id": "number-formatting", "name": "Number formatting", "entry_points": ["src/humanize/number.py", "humanize.intcomma", "humanize.intword", "humanize.ordinal"] },
+    { "id": "time", "name": "Relative times and durations", "entry_points": ["src/humanize/time.py", "humanize.naturaltime", "humanize.precisedelta"] },
+    { "id": "file-sizes", "name": "File sizes", "entry_points": ["src/humanize/filesize.py", "humanize.naturalsize"] },
+    { "id": "natural-list", "name": "Natural lists", "entry_points": ["src/humanize/lists.py", "humanize.natural_list"] },
+    { "id": "localisation", "name": "Localisation", "entry_points": ["src/humanize/i18n.py", "humanize.activate", "humanize.deactivate"] }
+  ],
+  "matrix": [
+    { "feature": "number-formatting", "kind": "unit", "status": "covered", "evidence": [{ "file": "tests/test_number.py", "asserts": "exact strings for intcomma, intword, ordinal, metric" }], "reason": "" },
+    { "feature": "number-formatting", "kind": "component", "status": "not-needed", "evidence": [], "reason": "a library: its API is the door" },
+    { "feature": "number-formatting", "kind": "integration", "status": "not-needed", "evidence": [], "reason": "no service" },
+    { "feature": "number-formatting", "kind": "story", "status": "not-needed", "evidence": [], "reason": "no Storybook" },
+    { "feature": "number-formatting", "kind": "e2e", "status": "not-needed", "evidence": [], "reason": "no UI" },
+    { "feature": "time", "kind": "unit", "status": "covered", "evidence": [{ "file": "tests/test_time.py", "asserts": "exact strings with frozen time" }], "reason": "" },
+    { "feature": "time", "kind": "e2e", "status": "not-needed", "evidence": [], "reason": "no UI" },
+    { "feature": "file-sizes", "kind": "unit", "status": "covered", "evidence": [{ "file": "checks/filesize_checks.py", "asserts": "decimal, binary and gnu units, rounding" }, { "file": "src/humanize/filesize.py", "asserts": "doctests" }], "reason": "collected via python_files = *_checks.py" },
+    { "feature": "file-sizes", "kind": "e2e", "status": "not-needed", "evidence": [], "reason": "no UI" },
+    { "feature": "natural-list", "kind": "unit", "status": "missing", "evidence": [], "reason": "grep natural_list over src, tests, checks: only tests/test_benchmarks.py calls it, with no assertion" },
+    { "feature": "natural-list", "kind": "e2e", "status": "not-needed", "evidence": [], "reason": "no UI" },
+    { "feature": "localisation", "kind": "unit", "status": "thin", "evidence": [{ "file": "tests/test_i18n.py", "asserts": "nothing: comparisons without assert" }], "reason": "every check is a bare expression" },
+    { "feature": "localisation", "kind": "e2e", "status": "not-needed", "evidence": [], "reason": "no UI" }
+  ],
+  "work_items": [
+    { "id": "TC-1", "priority": 1, "title": "Localised output is checked, not just computed", "feature": "localisation", "kind": "unit",
+      "must_assert": ["activate('ru_RU'): naturaltime(3 seconds ago) is '3 секунды назад'"], "where": "tests/test_i18n.py", "why": "every assertion was stripped", "size": "S",
+      "acceptance_criteria": ["fails if activate() loads no catalogue"] },
+    { "id": "TC-2", "priority": 2, "title": "natural_list joins items with commas and 'and'", "feature": "natural-list", "kind": "unit",
+      "must_assert": ["['one','two','three'] gives 'one, two and three'", "[] gives ''"], "where": "tests/test_lists.py", "why": "no test", "size": "XS",
+      "acceptance_criteria": ["fails if two items get a comma"] }
+  ]
+}

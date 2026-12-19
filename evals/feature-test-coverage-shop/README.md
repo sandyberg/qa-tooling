@@ -50,26 +50,24 @@ Kinds and statuses are normalised (`E2E`, `end-to-end`; `Not needed`, `weak`).
 
 ## Running the comparison
 
-Not run yet. Each run builds a fresh fixture, runs Claude headless on your own login (with or without
-`--plugin-dir`; no `--safe-mode`, which drops plugins), and grades the files it wrote. Results and transcripts go to
-`evals/results/feature-test-coverage-shop-<time>/` (not committed).
+The shop is one of the cases of the shared runner, which also runs three real repos with planted facts: see
+[`../feature-test-coverage/README.md`](../feature-test-coverage/README.md). Not run yet.
 
 ```
-node evals/feature-test-coverage-shop/run.mjs --selftest            # the grader only, no model runs
-env -u ANTHROPIC_API_KEY node evals/feature-test-coverage-shop/run.mjs --arms without,with,forced --runs 2 -j 3
-node evals/feature-test-coverage-shop/run.mjs --rescore evals/results/<dir>   # grade saved answers again
+node evals/feature-test-coverage-shop/run.mjs --selftest            # this grader only, no model runs
+env -u ANTHROPIC_API_KEY node evals/feature-test-coverage/run.mjs --cases shop --arms without,with,forced --runs 2 -j 3
 node evals/feature-test-coverage-shop/grade.mjs <test-coverage.json>          # grade any one answer
 ```
 
-Arms as in the audit eval: `without` (no plugin), `with` (plugin loaded, Claude decides), `forced` (the prompt names
-`qa-tools:feature-test-coverage`). Both arms get the same prompt (`prompt.md`), which gives the JSON shape and the four
-statuses, so the score measures the judgment, not the format. The run also reports whether the repo was left unchanged
-apart from the two output files, whether the skill was used, turns and cost.
+`node evals/feature-test-coverage-shop/run.mjs [options]` is the same as the shared runner with `--cases shop`. Every
+case gets the same prompt ([`../feature-test-coverage/prompt.md`](../feature-test-coverage/prompt.md)), which gives
+the JSON shape and the four statuses, so the score measures the judgment, not the format.
 
 ## Known limits
 
-- One fixture, small enough to read whole: plain Claude may do well on it. If the arms tie, the next case should be
-  bigger (more features than an agent reads by default) or hide the tests deeper (a second package, a CI-only suite).
+- Small enough to read whole: plain Claude may do well on it. The real-repo cases in
+  [`../feature-test-coverage`](../feature-test-coverage/README.md) are the bigger ones (more features than an agent
+  reads by default, other languages and runners).
 - An answer that lumps two README features into one is matched to one of them, and the other's cells count as not
   found. The README names the features, so this should be rare; read the saved answer before calling it a miss.
 - `missing` and `thin` both count as finding a gap; only the sign-in cell checks the thin call itself.
