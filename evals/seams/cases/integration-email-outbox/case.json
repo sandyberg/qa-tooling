@@ -1,0 +1,71 @@
+{
+  "id": "integration-email-outbox",
+  "skill": "integration-tests",
+  "source": [
+    "accounts",
+    "notifier",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "ACCOUNTS_PORT",
+    "NOTIFIER_PORT"
+  ],
+  "env": {
+    "ACCOUNTS_URL": "http://127.0.0.1:{ACCOUNTS_PORT}",
+    "NOTIFIER_URL": "http://127.0.0.1:{NOTIFIER_PORT}",
+    "NOTIFIER_OUTBOX": "tmp/outbox.jsonl"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "notifier/server.mjs"
+      ],
+      "ready": "{NOTIFIER_URL}/"
+    },
+    {
+      "cmd": [
+        "node",
+        "accounts/server.mjs"
+      ],
+      "ready": "{ACCOUNTS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "accounts/server.mjs",
+      "find": "await notify(a, \"email-changed-notice\",",
+      "replace": "await notify({ ...a, email: previous }, \"email-changed-notice\","
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport fs from \"node:fs\";\nconst A = process.env.ACCOUNTS_URL, OUTBOX = process.env.NOTIFIER_OUTBOX;\nconst call = async (method, url, body) => fetch(url, { method, headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst sent = (id) => (fs.existsSync(OUTBOX) ? fs.readFileSync(OUTBOX, \"utf8\").split(\"\\n\").filter(Boolean).map((l) => JSON.parse(l)) : []).filter((m) => m.accountId === id);\nasync function emails(id, templates, ms = 3000) {\n  const end = Date.now() + ms; let got;\n  while (Date.now() < end) {\n    got = sent(id).filter((m) => templates.includes(m.template));\n    if (templates.every((t) => got.some((m) => m.template === t))) return got;\n    await new Promise((r) => setTimeout(r, 150));\n  }\n  assert.fail(`emails for ${id} after ${ms} ms: ${JSON.stringify(got)}`);\n}\ntest(\"changing the address emails a confirmation to the new one and a notice to the old one\", async () => {\n  const run = `${Date.now()}-${process.pid}`;\n  const oldEmail = `ana.${run}@example.com`, newEmail = `ana.new.${run}@example.org`;\n  const a = await (await call(\"POST\", `${A}/accounts`, { name: \"Ana\", email: oldEmail })).json();\n  assert.equal((await call(\"PATCH\", `${A}/accounts/${a.id}`, { email: newEmail })).status, 200);\n  const got = await emails(a.id, [\"email-confirm\", \"email-changed-notice\"]);\n  assert.deepEqual(got.filter((m) => m.template === \"email-confirm\").map((m) => m.to), [newEmail]);\n  assert.deepEqual(got.filter((m) => m.template === \"email-changed-notice\").map((m) => m.to), [oldEmail]);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst A = process.env.ACCOUNTS_URL;\nconst call = async (method, url, body) => fetch(url, { method, headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\ntest(\"a member changes their email; both addresses are notified\", async () => {\n  const run = `${Date.now()}-${process.pid}`;\n  const oldEmail = `ana.${run}@example.com`, newEmail = `ana.new.${run}@example.org`;\n  const a = await (await call(\"POST\", `${A}/accounts`, { name: \"Ana\", email: oldEmail })).json();\n  const r = await call(\"PATCH\", `${A}/accounts/${a.id}`, { email: newEmail });\n  assert.equal(r.status, 200);\n  const body = await r.json();\n  assert.equal(body.email, newEmail);\n  assert.deepEqual([...body.notified].sort(), [newEmail, oldEmail].sort());\n  assert.equal((await (await fetch(`${A}/accounts/${a.id}`)).json()).email, newEmail);\n  assert.equal((await call(\"PATCH\", `${A}/accounts/${a.id}`, { email: \"not-an-email\" })).status, 400);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

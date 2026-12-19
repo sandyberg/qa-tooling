@@ -1,0 +1,75 @@
+{
+  "id": "integration-concurrent-refund",
+  "skill": "integration-tests",
+  "source": [
+    "orders",
+    "wallet",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "ORDERS_PORT",
+    "WALLET_PORT"
+  ],
+  "env": {
+    "ORDERS_URL": "http://127.0.0.1:{ORDERS_PORT}",
+    "WALLET_URL": "http://127.0.0.1:{WALLET_PORT}"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "wallet/server.mjs"
+      ],
+      "ready": "{WALLET_URL}/credit/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "orders/server.mjs"
+      ],
+      "ready": "{ORDERS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "wallet/server.mjs",
+      "find": "    await writeLedger(",
+      "replace": "    credited.add(n.refundId);\n    await writeLedger("
+    },
+    {
+      "file": "wallet/server.mjs",
+      "find": "    credit.set(n.customerId, (credit.get(n.customerId) || 0) + n.amountCents);\n    credited.add(n.refundId);\n",
+      "replace": "    credit.set(n.customerId, (credit.get(n.customerId) || 0) + n.amountCents);\n"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst W = process.env.WALLET_URL;\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body ?? {}) });\nconst credit = async (c) => (await (await fetch(`${W}/credit/${c}`)).json()).creditCents;\ntest(\"a refund notification delivered by two instances at the same time credits once\", async () => {\n  const id = `${Date.now()}-${process.pid}`, c = `c-${id}`;\n  const n = { type: \"refund.issued\", refundId: `r-${id}`, orderId: `o-${id}`, customerId: c, amountCents: 1999 };\n  const both = await Promise.all([post(`${W}/notifications`, n), post(`${W}/notifications`, n)]);\n  assert.deepEqual(both.map((x) => x.ok), [true, true]);\n  assert.equal(await credit(c), 1999);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst O = process.env.ORDERS_URL, W = process.env.WALLET_URL;\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body ?? {}) });\nconst credit = async (c) => (await (await fetch(`${W}/credit/${c}`)).json()).creditCents;\ntest(\"a refund credits the order total once, even when redelivered\", async () => {\n  const c = `c-${Date.now()}`;\n  const o = await (await post(`${O}/orders`, { customerId: c, totalCents: 4250 })).json();\n  const r = await post(`${O}/orders/${o.id}/refund`);\n  assert.equal(r.status, 201);\n  const refund = await r.json();\n  assert.equal(await credit(c), 4250);\n  assert.equal((await post(`${O}/refunds/${refund.refundId}/redeliver`)).status, 202);\n  assert.equal((await post(`${O}/refunds/${refund.refundId}/redeliver`)).status, 202);\n  assert.equal(await credit(c), 4250);\n  assert.equal((await post(`${O}/orders/${o.id}/refund`)).status, 409);\n  assert.equal(await credit(c), 4250);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

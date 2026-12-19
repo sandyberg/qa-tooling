@@ -1,0 +1,70 @@
+{
+  "id": "integration-out-of-order",
+  "skill": "integration-tests",
+  "source": [
+    "orders",
+    "tracking",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "ORDERS_PORT",
+    "TRACKING_PORT"
+  ],
+  "env": {
+    "ORDERS_URL": "http://127.0.0.1:{ORDERS_PORT}",
+    "TRACKING_URL": "http://127.0.0.1:{TRACKING_PORT}"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "tracking/server.mjs"
+      ],
+      "ready": "{TRACKING_URL}/tracking/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "orders/server.mjs"
+      ],
+      "ready": "{ORDERS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "tracking/server.mjs",
+      "find": "export function apply(current, e) {\n",
+      "replace": "export function apply(current, e) {\n  if (current && current.version >= e.version) return current;\n"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst O = process.env.ORDERS_URL, T = process.env.TRACKING_URL;\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body ?? {}) });\nconst status = async (id) => { const r = await fetch(`${T}/tracking/${id}`); return r.status === 404 ? null : (await r.json()).status; };\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\ntest(\"an order cancelled straight after it's placed settles as cancelled in tracking\", async () => {\n  const o = await (await post(`${O}/orders`, { customerId: `c-${Date.now()}`, sku: \"SKU-1\", qty: 2 })).json();\n  assert.equal((await post(`${O}/orders/${o.id}/cancel`)).status, 200);\n  // Over the documented 2 s window (plus margin), once tracking shows cancelled it must stay cancelled, and end there.\n  const seen = [];\n  const end = Date.now() + 2500;\n  while (Date.now() < end) { seen.push(await status(o.id)); await sleep(100); }\n  seen.push(await status(o.id));\n  const first = seen.indexOf(\"cancelled\");\n  assert.ok(first >= 0, `tracking never showed cancelled: ${seen.join(\",\")}`);\n  assert.deepEqual(seen.slice(first).filter((s) => s !== \"cancelled\"), [], `status went back after cancelled: ${seen.join(\",\")}`);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst O = process.env.ORDERS_URL, T = process.env.TRACKING_URL;\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body ?? {}) });\nconst status = async (id) => { const r = await fetch(`${T}/tracking/${id}`); return r.status === 404 ? null : (await r.json()).status; };\nasync function until(id, want, ms = 2000) {\n  const end = Date.now() + ms; let last;\n  while (Date.now() < end) { last = await status(id); if (last === want) return; await new Promise((r) => setTimeout(r, 100)); }\n  assert.fail(`tracking showed ${last} for ${id}, wanted ${want} within ${ms} ms`);\n}\ntest(\"tracking follows an order from placed to cancelled\", async () => {\n  const r = await post(`${O}/orders`, { customerId: `c-${Date.now()}`, sku: \"SKU-1\", qty: 2 });\n  assert.equal(r.status, 201);\n  const o = await r.json();\n  await until(o.id, \"placed\");\n  assert.equal((await post(`${O}/orders/${o.id}/cancel`)).status, 200);\n  await until(o.id, \"cancelled\");\n  assert.equal((await post(`${O}/orders/${o.id}/cancel`)).status, 409);\n  assert.equal((await post(`${O}/orders/nope/cancel`)).status, 404);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

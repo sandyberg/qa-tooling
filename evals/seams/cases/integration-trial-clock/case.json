@@ -1,0 +1,72 @@
+{
+  "id": "integration-trial-clock",
+  "skill": "integration-tests",
+  "source": [
+    "subscriptions",
+    "entitlements",
+    "lib",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "SUBSCRIPTIONS_PORT",
+    "ENTITLEMENTS_PORT"
+  ],
+  "env": {
+    "SUBSCRIPTIONS_URL": "http://127.0.0.1:{SUBSCRIPTIONS_PORT}",
+    "ENTITLEMENTS_URL": "http://127.0.0.1:{ENTITLEMENTS_PORT}",
+    "TEST_CLOCK": "1"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "entitlements/server.mjs"
+      ],
+      "ready": "{ENTITLEMENTS_URL}/access/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "subscriptions/server.mjs"
+      ],
+      "ready": "{SUBSCRIPTIONS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "entitlements/server.mjs",
+      "find": "return day(at) <= day(new Date(grant.expiresAt));",
+      "replace": "return at.getTime() < Date.parse(grant.expiresAt);"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst S = process.env.SUBSCRIPTIONS_URL, E = process.env.ENTITLEMENTS_URL;\nconst at = (iso) => ({ \"content-type\": \"application/json\", \"x-test-now\": iso });\nconst access = async (m, iso) => (await fetch(`${E}/access/${m}`, { headers: at(iso) })).json();\ntest(\"premium ends exactly at the trial's end, with the clock set around it\", async () => {\n  const m = `m-${Date.now()}-${process.pid}`;\n  const r = await fetch(`${S}/trials`, { method: \"POST\", headers: at(\"2026-03-01T10:00:00Z\"), body: JSON.stringify({ memberId: m }) });\n  assert.equal(r.status, 201);\n  const trial = await r.json();\n  assert.equal(trial.endsAt, \"2026-03-15T10:00:00.000Z\");\n  assert.equal((await access(m, \"2026-03-15T09:59:59Z\")).premium, true, \"a second before the end\");\n  assert.equal((await access(m, \"2026-03-15T10:00:00Z\")).premium, false, \"at the end\");\n  assert.equal((await access(m, \"2026-03-15T10:00:01Z\")).premium, false, \"a second after the end\");\n  assert.equal((await access(m, \"2026-03-15T18:00:00Z\")).premium, false, \"later that day\");\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst S = process.env.SUBSCRIPTIONS_URL, E = process.env.ENTITLEMENTS_URL;\nconst DAY = 24 * 60 * 60 * 1000;\nconst access = async (m, headers = {}) => (await fetch(`${E}/access/${m}`, { headers })).json();\ntest(\"a trial grants premium until it ends, and only one trial per member\", async () => {\n  const m = `m-${Date.now()}-${process.pid}`;\n  const r = await fetch(`${S}/trials`, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ memberId: m }) });\n  assert.equal(r.status, 201);\n  const trial = await r.json();\n  assert.equal(Date.parse(trial.endsAt) - Date.parse(trial.startedAt), 14 * DAY);\n  assert.deepEqual(await access(m), { memberId: m, premium: true, expiresAt: trial.endsAt });\n  const later = new Date(Date.parse(trial.startedAt) + 15 * DAY).toISOString();\n  assert.equal((await access(m, { \"x-test-now\": later })).premium, false, \"premium a day after the trial ended\");\n  assert.equal((await fetch(`${S}/trials`, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify({ memberId: m }) })).status, 409);\n  assert.equal((await access(m)).premium, true);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}
