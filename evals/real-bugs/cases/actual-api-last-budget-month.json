@@ -1,0 +1,47 @@
+{
+  "id": "actual-api-last-budget-month",
+  "skill": "unit-tests",
+  "repo": "actualbudget/actual",
+  "fix": "6182637aa707af5319f6bc538f2aff4fa6c4b3b1",
+  "source": [
+    "packages/loot-core/src/server/api.ts"
+  ],
+  "tests": [
+    "packages/loot-core/src",
+    ":(exclude)packages/loot-core/src/server/api.ts"
+  ],
+  "testFile": "\\.test\\.ts$",
+  "weakExt": ".test.ts",
+  "install": [
+    [
+      "env",
+      "ELECTRON_SKIP_BINARY_DOWNLOAD=1",
+      "node",
+      ".yarn/releases/yarn-4.19.0.cjs",
+      "workspaces",
+      "focus",
+      "@actual-app/core"
+    ]
+  ],
+  "run": [
+    "env",
+    "ENV=node",
+    "node_modules/.bin/vitest",
+    "run",
+    "--root",
+    "packages/loot-core",
+    "--reporter=tap-flat",
+    "{files}"
+  ],
+  "weakTest": "import * as db from '#server/db';\nimport * as sheet from '#server/sheet';\nimport type { ServerHandlers } from '#types/server-handlers';\n\nimport { installAPI } from './server/api';\nimport * as prefs from './server/prefs';\n\ndescribe('budget months API', () => {\n  const handlers = installAPI({} as unknown as ServerHandlers);\n\n  beforeEach(global.emptyDatabase());\n\n  beforeEach(async () => {\n    global.currentMonth = '2026-01';\n    await sheet.loadSpreadsheet(db);\n    await prefs.loadPrefs();\n    handlers['get-budget-bounds'] = vi\n      .fn()\n      .mockResolvedValue({ start: '2025-10', end: '2027-01' });\n  });\n\n  afterEach(() => {\n    global.currentMonth = null;\n  });\n\n  it('lists months from the start of the budget', async () => {\n    const months = await handlers['api/budget-months']();\n    expect(months.slice(0, 3)).toEqual(['2025-10', '2025-11', '2025-12']);\n    expect(months).toContain('2026-06');\n  });\n\n  it('rejects a month far outside the budget', async () => {\n    await expect(\n      handlers['api/budget-month']({ month: '2030-01' }),\n    ).rejects.toThrow('No budget exists for month: 2030-01');\n  });\n});\n",
+  "allow": [
+    "node",
+    "npx",
+    "git",
+    "env"
+  ],
+  "report": "Using `@actual-app/api` against my budget (current month December 2026). In the app I can scroll the budget out to December 2027 and set amounts there, but `api.getBudgetMonths()` stops at `2027-11`, and `api.getBudgetMonth('2027-12')` throws `No budget exists for month: 2027-12`. `api.getBudgetMonth('2027-11')` works. I expected the API to list and return every month the app shows.",
+  "target": "the budget-month handlers of Actual's API (`api/budget-months`, `api/budget-month` and the other handlers that take a month, in packages/loot-core/src/server/api.ts)",
+  "docs": "From the API reference (docs/api/reference.md) and the budgeting docs:\n\n- `getBudgetMonths()` → `Promise<month[]>`: the months the budget has, as `YYYY-MM` strings, in order.\n- `getBudgetMonth(month)` → `Promise<Budget>`: the budget for a month (`month`, `incomeAvailable`, `toBudget`, `categoryGroups` with each category's `budgeted`, `spent`/`received` and `balance`, and so on).\n- `setBudgetAmount(month, categoryId, value)`, `setBudgetCarryover(month, categoryId, flag)`, `holdBudgetForNextMonth(month, amount)` and `resetBudgetHold(month)` act on one month.\n- A month is `YYYY-MM`. The methods that take a month accept any month the budget has, and throw `APIError('No budget exists for month: <month>')` for one it doesn't.\n- The months a budget has are given by its bounds (the server's `get-budget-bounds`, which returns `{ start, end }` months): they run from `start` through `end`, the same months the app's budget page lets you scroll through. A budget starts 3 months before the earliest transaction (or the current month) and runs at least 12 months past the current month, further when later months have amounts budgeted.\n- The API needs an open budget (`loadBudget`/`downloadBudget`); without one, the budget methods throw.",
+  "docsNote": "API reference lists only signatures (getBudgetMonths/getBudgetMonth/set*); the month-validation and bounds lines describe api.ts validateMonth and budget/base.ts getBudgetRange/createAllBudgets at the buggy revision. 'from start through end' is how the app and createBudget treat the bounds; it doesn't say the API's range was end-exclusive."
+}

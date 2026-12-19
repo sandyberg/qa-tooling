@@ -1,0 +1,50 @@
+{
+  "id": "ghost-page-one-redirect-query",
+  "skill": "component-tests",
+  "repo": "TryGhost/Ghost",
+  "fix": "773359d11120c710281006f267c4f56897801763",
+  "source": [
+    "ghost/core"
+  ],
+  "tests": [
+    "ghost/test/unit"
+  ],
+  "testFile": "\\.test\\.(js|ts)$",
+  "weakExt": ".test.js",
+  "install": [
+    [
+      "env",
+      "pnpm_config_enable_global_virtual_store=false",
+      "CI=1",
+      "npx",
+      "--force",
+      "-y",
+      "pnpm@12.16.1",
+      "install",
+      "--frozen-lockfile",
+      "--filter",
+      "ghost...",
+      "--ignore-scripts"
+    ]
+  ],
+  "run": [
+    "bash",
+    "-c",
+    "cd ghost && exec node_modules/.bin/vitest run --reporter=tap-flat \"${@#ghost/}\"",
+    "bash",
+    "{files}"
+  ],
+  "weakTest": "const express = require('express');\nconst request = require('supertest');\nconst middleware = require('../../core/frontend/services/routing/middleware');\n\ndescribe('page param redirects', function () {\n  const app = express();\n  app.param('page', middleware.pageParam);\n  app.get('/blog/page/:page/', (req, res) => {\n    res.json({ page: req.params.page });\n  });\n\n  it('redirects /page/1/ to the collection index', async function () {\n    await request(app).get('/blog/page/1/').expect(301).expect('Location', '/blog/');\n  });\n\n  it('keeps a simple query string', async function () {\n    await request(app).get('/blog/page/1/?ref=newsletter').expect(301).expect('Location', '/blog/?ref=newsletter');\n  });\n});\n",
+  "allow": [
+    "node",
+    "npx",
+    "pnpm",
+    "git",
+    "env",
+    "bash"
+  ],
+  "report": "Old links to the first page of our blog's paginated archive redirect to the wrong place when they carry a tracking parameter with a path in it. Opening `/blog/page/1/?ref=/newsletter/2026` sends a 301 to `/blog/2026` (a 404) instead of the blog index. `/blog/page/1/` on its own redirects to `/blog/` as expected, and `/blog/page/2/?ref=/newsletter/2026` loads page 2 fine. I expected the page-1 link to land on `/blog/?ref=/newsletter/2026`.",
+  "target": "Ghost's handling of the `/page/:page/` parameter on collection routes (the `pageParam` routing middleware in ghost/core/frontend/services/routing/middleware)",
+  "docs": "From Ghost's theme and routing docs (\"Pagination\", \"Dynamic routing\"):\n\n- Collections (the index, tags, authors, and custom collections in routes.yaml) are paginated: page `n` of a collection is served at `{collection}/page/n/`, e.g. `/page/2/`, `/tag/news/page/3/`, `/blog/page/2/`. RSS feeds paginate the same way (`/rss/page/2/`).\n- `/page/1/` is not a separate page: it is the collection's first page, so Ghost permanently redirects (301) it to the collection's own URL, e.g. `/blog/page/1/` → `/blog/`. The rest of the request URL, including its query string, is kept.\n- A page number that isn't a positive whole number (`/page/0/`, `/page/abc/`) is a 404 (`NotFoundError`, \"Page not found.\"). A page past the last one is also a 404.\n- The page number is available to the route as `req.params.page`, a number.",
+  "docsNote": "Ghost docs (themes 'Pagination', 'Routing') describe /page/n/ URLs; the redirect/404 lines describe page-param.js and its unit test at the buggy revision. Added: 'including its query string, is kept' (the docs don't discuss query strings); it doesn't mention slashes in the query."
+}

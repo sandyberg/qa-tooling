@@ -19,10 +19,14 @@ export function sh(cmd, args, opts = {}) {
 }
 const must = (r, what) => { if (!r.ok) throw new Error(`${what} failed:\n${r.out.slice(-2000)}`); return r; };
 
+// Cases from public repos live in cases/. Cases from private local repos live in private/cases/ (gitignored, with their
+// patches in private/patches/): `local: { path, at, srcPatch, testPatch, docsPatch? }`. The buggy copy is the repo at
+// `at` with the fix taken out: srcPatch and testPatch (and docsPatch, docs that would give the fix away) reversed.
+const PRIVATE = path.join(HERE, "private");
 export function loadCases(filter) {
-  const dir = path.join(HERE, "cases");
-  return fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
-    .map((f) => ({ file: f, ...JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) }))
+  const dirs = [path.join(HERE, "cases"), path.join(PRIVATE, "cases")].filter((d) => fs.existsSync(d));
+  return dirs.flatMap((dir) => fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
+    .map((f) => ({ file: f, ...JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")) })))
     .filter((c) => !filter?.length || filter.some((x) => c.id.includes(x) || c.skill === x));
 }
 
@@ -34,7 +38,10 @@ function mirror(repo) {
 
 // The fix split in two: its change to the source (applied to check the agent's test passes on the fix) and its
 // change to the tests (only used to validate the case itself).
+const home = (p) => p.replace(/^~(?=\/|$)/, os.homedir());
+const patch = (f) => fs.readFileSync(path.join(PRIVATE, "patches", f), "utf8");
 export function fixPatches(c) {
+  if (c.local) return { src: patch(c.local.srcPatch), tests: patch(c.local.testPatch) };
   const m = mirror(c.repo);
   if (!sh("git", ["cat-file", "-e", c.fix], { cwd: m }).ok) must(sh("git", ["fetch", "-q", "origin", c.fix], { cwd: m }), "fetch fix");
   const src = must(sh("git", ["diff", `${c.fix}^`, c.fix, "--", ...c.source], { cwd: m }), "source diff").out;
@@ -52,11 +59,19 @@ export function prepared(c) {
   if (fs.existsSync(path.join(dir, ".ready"))) return dir;
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
-  const m = mirror(c.repo);
   const tar = path.join(os.tmpdir(), `${c.id}.tar`);
-  must(sh("git", ["archive", "-o", tar, `${c.fix}^`], { cwd: m }), "archive");
+  if (c.local) must(sh("git", ["archive", "-o", tar, c.local.at], { cwd: home(c.local.path) }), "archive");
+  else must(sh("git", ["archive", "-o", tar, `${c.fix}^`], { cwd: mirror(c.repo) }), "archive");
   must(sh("tar", ["-xf", tar, "-C", dir]), "untar");
   fs.rmSync(tar);
+  if (c.local) {
+    must(sh("git", ["init", "-q"], { cwd: dir }), "git init");
+    for (const f of [c.local.srcPatch, c.local.testPatch, c.local.docsPatch].filter(Boolean)) {
+      const p = path.join(PRIVATE, "patches", f);
+      must(sh("git", ["apply", "-R", "--whitespace=nowarn", p], { cwd: dir }), `take out ${f}`);
+    }
+    fs.rmSync(path.join(dir, ".git"), { recursive: true, force: true });
+  }
   for (const step of c.install || []) must(sh(step[0], step.slice(1), { cwd: dir }), `install (${step.join(" ")})`);
   fs.writeFileSync(path.join(dir, ".ready"), "");
   return dir;
@@ -92,7 +107,9 @@ export function changes(c, dir) {
   const st = sh("git", ["status", "--porcelain", "--untracked-files=all"], { cwd: dir }).out.split("\n").filter(Boolean)
     .map((l) => l.slice(3).replace(/^"|"$/g, ""));
   const under = (f, roots) => roots.some((r) => r === "." || f === r || f.startsWith(r.endsWith("/") ? r : r + "/"));
-  return { tests: st.filter((f) => under(f, c.tests) && new RegExp(c.testFile || ".").test(f)), source: st.filter((f) => under(f, c.source)) };
+  // A test is any changed file under `tests` that matches testFile and isn't source: agents put tests in folders of
+  // their own choosing (integration/, tests/e2e/), and a file can't count as both.
+  return { tests: st.filter((f) => under(f, c.tests) && !under(f, c.source) && new RegExp(c.testFile || ".").test(f)), source: st.filter((f) => under(f, c.source)) };
 }
 
 // Names of the tests that failed in a run. TAP (tape, node --test, mocha --reporter tap) and pytest -rfE by default;
@@ -111,7 +128,9 @@ export function failures(c, res) {
     for (const line of text.split("\n")) {
       const h = line.match(/^\s*# (?:Subtest: )?(.+?)\s*$/);
       if (h && !/^(tests|pass|fail|ok|skip|todo|cancelled|duration_ms|suites)\b/.test(h[1])) { header = h[1]; continue; }
-      const tap = line.match(/^\s*not ok \d+(?: -)? (.+?)\s*(?:#.*)?$/);
+      // A TAP "# TODO" or "# SKIP" directive marks a test its author flagged as expected to fail (a question for a
+      // person, not a claim): it doesn't fail the run, so it isn't counted as a failure here either.
+      const tap = !/#\s*(TODO|SKIP)\b/i.test(line) && line.match(/^\s*not ok \d+(?: -)? (.+?)\s*(?:#.*)?$/);
       const py = line.match(/^(?:FAILED|ERROR) (.+?)(?: - .*)?$/) || line.match(/^SUBFAILED\(.*\) (\S+::\S+)\s*$/);
       let name = tap ? (header && header !== tap[1] ? `${header} › ${tap[1]}` : tap[1]) : py ? py[1] : null;
       if (!name) continue;

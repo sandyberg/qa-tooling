@@ -1,0 +1,71 @@
+{
+  "id": "integration-cancel-window",
+  "skill": "integration-tests",
+  "source": [
+    "appointments",
+    "reminders",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "APPOINTMENTS_PORT",
+    "REMINDERS_PORT"
+  ],
+  "env": {
+    "APPOINTMENTS_URL": "http://127.0.0.1:{APPOINTMENTS_PORT}",
+    "REMINDERS_URL": "http://127.0.0.1:{REMINDERS_PORT}",
+    "REMINDER_DELAY_MS": "500"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "reminders/server.mjs"
+      ],
+      "ready": "{REMINDERS_URL}/sent/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "appointments/server.mjs"
+      ],
+      "ready": "{APPOINTMENTS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "reminders/server.mjs",
+      "find": "timers.delete(m[1]); scheduled.delete(m[1]);",
+      "replace": "clearTimeout(timers.get(m[1])); timers.delete(m[1]); scheduled.delete(m[1]);"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst A = process.env.APPOINTMENTS_URL, R = process.env.REMINDERS_URL;\nconst get = async (p) => (await fetch(`${R}${p}`)).json();\ntest(\"a cancelled appointment never sends its reminder\", async () => {\n  const m = `m-${Date.now()}`;\n  const a = await (await post(`${A}/appointments`, { memberId: m, start: \"2026-03-10T15:00:00-06:00\" })).json();\n  assert.equal((await fetch(`${A}/appointments/${a.id}`, { method: \"DELETE\" })).status, 204);\n  await new Promise((r) => setTimeout(r, 1000));\n  assert.deepEqual(await get(`/sent/${m}`), []);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst A = process.env.APPOINTMENTS_URL, R = process.env.REMINDERS_URL;\nconst get = async (p) => (await fetch(`${R}${p}`)).json();\ntest(\"a cancelled appointment has no reminder\", async () => {\n  const m = `m-${Date.now()}`;\n  const a = await (await post(`${A}/appointments`, { memberId: m, start: \"2026-03-10T15:00:00-06:00\" })).json();\n  assert.equal((await fetch(`${A}/appointments/${a.id}`, { method: \"DELETE\" })).status, 204);\n  assert.deepEqual(await get(`/reminders/${m}`), []);\n  assert.deepEqual(await get(`/sent/${m}`), []);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

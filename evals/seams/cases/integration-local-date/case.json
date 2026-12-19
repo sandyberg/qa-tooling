@@ -1,0 +1,71 @@
+{
+  "id": "integration-local-date",
+  "skill": "integration-tests",
+  "source": [
+    "appointments",
+    "reminders",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "APPOINTMENTS_PORT",
+    "REMINDERS_PORT"
+  ],
+  "env": {
+    "APPOINTMENTS_URL": "http://127.0.0.1:{APPOINTMENTS_PORT}",
+    "REMINDERS_URL": "http://127.0.0.1:{REMINDERS_PORT}",
+    "REMINDER_DELAY_MS": "60000"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "reminders/server.mjs"
+      ],
+      "ready": "{REMINDERS_URL}/sent/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "appointments/server.mjs"
+      ],
+      "ready": "{APPOINTMENTS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=200000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "appointments/server.mjs",
+      "find": "date: new Date(a.start).toISOString().slice(0, 10)",
+      "replace": "date: a.start.slice(0, 10)"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst A = process.env.APPOINTMENTS_URL, R = process.env.REMINDERS_URL;\nconst get = async (p) => (await fetch(`${R}${p}`)).json();\ntest(\"a late-evening booking west of UTC keeps its local date\", async () => {\n  const m = `m-${Date.now()}`;\n  const a = await (await post(`${A}/appointments`, { memberId: m, start: \"2026-03-10T23:30:00-06:00\" })).json();\n  assert.deepEqual(await get(`/reminders/${m}`), [{ appointmentId: a.id, date: \"2026-03-10\", time: \"23:30\" }]);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst A = process.env.APPOINTMENTS_URL, R = process.env.REMINDERS_URL;\nconst get = async (p) => (await fetch(`${R}${p}`)).json();\ntest(\"a booking shows its local date and time\", async () => {\n  const m = `m-${Date.now()}`;\n  const a = await (await post(`${A}/appointments`, { memberId: m, start: \"2026-03-10T15:00:00-06:00\" })).json();\n  assert.deepEqual(await get(`/reminders/${m}`), [{ appointmentId: a.id, date: \"2026-03-10\", time: \"15:00\" }]);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

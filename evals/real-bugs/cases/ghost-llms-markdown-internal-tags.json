@@ -1,0 +1,50 @@
+{
+  "id": "ghost-llms-markdown-internal-tags",
+  "skill": "unit-tests",
+  "repo": "TryGhost/Ghost",
+  "fix": "5d8498221b1d5b4a7ccb1437dfe68b6f749e64a2",
+  "source": [
+    "ghost/core"
+  ],
+  "tests": [
+    "ghost/test/unit"
+  ],
+  "testFile": "\\.test\\.(js|ts)$",
+  "weakExt": ".test.ts",
+  "install": [
+    [
+      "env",
+      "pnpm_config_enable_global_virtual_store=false",
+      "CI=1",
+      "npx",
+      "--force",
+      "-y",
+      "pnpm@12.16.1",
+      "install",
+      "--frozen-lockfile",
+      "--filter",
+      "ghost...",
+      "--ignore-scripts"
+    ]
+  ],
+  "run": [
+    "bash",
+    "-c",
+    "cd ghost && exec node_modules/.bin/vitest run --reporter=tap-flat \"${@#ghost/}\"",
+    "bash",
+    "{files}"
+  ],
+  "weakTest": "import assert from 'node:assert/strict';\n// @ts-expect-error This module lacks type definitions.\nimport { getTagNames, renderEntryMarkdown } from '../../core/frontend/services/llms/markdown';\n\ndescribe('llms markdown tags', function () {\n  it('lists the post tags', function () {\n    const result = renderEntryMarkdown(\n      {\n        title: 'My Post',\n        url: 'https://example.com/my-post/',\n        type: 'post',\n        html: '<p>Hello world</p>',\n        tags: [{ name: 'Tech', visibility: 'public' }, { name: 'News', visibility: 'public' }],\n      },\n      { llmsIndexUrl: 'https://example.com/llms.txt' },\n    );\n    assert.match(result, /- Tags: Tech, News/);\n  });\n\n  it('falls back to the primary tag', function () {\n    assert.deepEqual(getTagNames({ primary_tag: { name: 'Tech', visibility: 'public' } }), ['Tech']);\n  });\n});\n",
+  "allow": [
+    "node",
+    "npx",
+    "pnpm",
+    "git",
+    "env",
+    "bash"
+  ],
+  "report": "We turned on the Markdown versions of posts for AI crawlers. On a post tagged `Tech` plus our internal `#newsletter-only` tag, `/my-post.md` shows `- Tags: Tech, #newsletter-only`. The same post's HTML page only shows `Tech`, and we never meant `#newsletter-only` to be visible to readers. I expected the Markdown version to list the same tags the site shows.",
+  "target": "the Markdown rendering of posts and pages for LLMs in Ghost (ghost/core/frontend/services/llms/markdown.js: `renderEntryMarkdown`, `getTagNames` and the other helpers it exports)",
+  "docs": "From Ghost's docs (\"Tags\", \"Using internal tags\", theme `{{tags}}` helper) and the llms service:\n\n- Each published post and page also has a Markdown version at its URL with `.md` (`/my-post/` → `/my-post.md`), for LLMs and other machine readers, linked from `/llms.txt`.\n- It starts with a pointer to the content index (`llms.txt`), then `# Title` and a metadata list: `- URL:`, `- Type:` (`post` or `page`), `- Published:`/`- Updated:` dates, `- Author:` (the primary author), `- Tags:` (comma-separated names; the line is left out when there are none) and `- Description:`, followed by the post's content converted from HTML to Markdown. Members-only content that the reader can't see is replaced with a notice.\n- Tags come from the post's `tags`, in order; when those aren't loaded, the `primary_tag`.\n- \"Internal tags are tags that start with a `#` (`visibility: 'internal'`). They are used to organise content or apply custom design, and are not displayed on the front end of your site.\" The `{{tags}}` helper outputs public tags only by default (`visibility=\"public\"`).",
+  "docsNote": "Ghost help 'Using internal tags' and themes {{tags}} docs; the Markdown layout describes markdown.js at the buggy revision. The internal-tags line is Ghost's general rule; it doesn't mention the .md output."
+}

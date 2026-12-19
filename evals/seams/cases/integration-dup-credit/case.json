@@ -1,0 +1,75 @@
+{
+  "id": "integration-dup-credit",
+  "skill": "integration-tests",
+  "source": [
+    "payments",
+    "rewards",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "PAYMENTS_PORT",
+    "REWARDS_PORT"
+  ],
+  "env": {
+    "PAYMENTS_URL": "http://127.0.0.1:{PAYMENTS_PORT}",
+    "REWARDS_URL": "http://127.0.0.1:{REWARDS_PORT}"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "rewards/server.mjs"
+      ],
+      "ready": "{REWARDS_URL}/points/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "payments/server.mjs"
+      ],
+      "ready": "{PAYMENTS_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "rewards/server.mjs",
+      "find": "const points = new Map();",
+      "replace": "const points = new Map();\nconst credited = new Set();"
+    },
+    {
+      "file": "rewards/server.mjs",
+      "find": "if (n.type === \"payment.succeeded\") {",
+      "replace": "if (n.type === \"payment.succeeded\" && !credited.has(n.paymentId)) {\n      credited.add(n.paymentId);"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst P = process.env.PAYMENTS_URL, R = process.env.REWARDS_URL;\nconst pts = async (m) => (await (await fetch(`${R}/points/${m}`)).json()).points;\ntest(\"a redelivered payment notification credits once\", async () => {\n  const m = `m-${Date.now()}`;\n  const p = await (await post(`${P}/payments`, { memberId: m, amountCents: 2599 })).json();\n  assert.equal(await pts(m), 25);\n  assert.equal((await post(`${P}/payments/${p.id}/redeliver`, {})).status, 202);\n  assert.equal(await pts(m), 25);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst P = process.env.PAYMENTS_URL, R = process.env.REWARDS_URL;\nconst pts = async (m) => (await (await fetch(`${R}/points/${m}`)).json()).points;\ntest(\"a payment credits points\", async () => {\n  const m = `m-${Date.now()}`;\n  assert.equal((await post(`${P}/payments`, { memberId: m, amountCents: 2599 })).status, 201);\n  assert.equal(await pts(m), 25);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

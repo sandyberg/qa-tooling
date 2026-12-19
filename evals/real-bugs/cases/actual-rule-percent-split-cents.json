@@ -1,0 +1,47 @@
+{
+  "id": "actual-rule-percent-split-cents",
+  "skill": "unit-tests",
+  "repo": "actualbudget/actual",
+  "fix": "4badba05b7e54c19ebd3c5f48f103f73a6f2b7a4",
+  "source": [
+    "packages/loot-core/src/server/rules/rule.ts"
+  ],
+  "tests": [
+    "packages/loot-core/src",
+    ":(exclude)packages/loot-core/src/server/rules/rule.ts"
+  ],
+  "testFile": "\\.test\\.ts$",
+  "weakExt": ".test.ts",
+  "install": [
+    [
+      "env",
+      "ELECTRON_SKIP_BINARY_DOWNLOAD=1",
+      "node",
+      ".yarn/releases/yarn-4.19.0.cjs",
+      "workspaces",
+      "focus",
+      "@actual-app/core"
+    ]
+  ],
+  "run": [
+    "env",
+    "ENV=node",
+    "node_modules/.bin/vitest",
+    "run",
+    "--root",
+    "packages/loot-core",
+    "--reporter=tap-flat",
+    "{files}"
+  ],
+  "weakTest": "// @ts-strict-ignore\nimport { Rule } from './server/rules';\n\ndescribe('split rules', () => {\n  test('fixed-percent splits share the amount', () => {\n    const rule = new Rule({\n      conditionsOp: 'and',\n      conditions: [{ op: 'is', field: 'imported_payee', value: 'James' }],\n      actions: [\n        { op: 'set-split-amount', field: 'amount', value: 50, options: { splitIndex: 1, method: 'fixed-percent' } },\n        { op: 'set-split-amount', field: 'amount', value: 50, options: { splitIndex: 2, method: 'fixed-percent' } },\n      ],\n    });\n    const result = rule.exec({ imported_payee: 'James', amount: -1000 });\n    expect(result.subtransactions.map(t => t.amount)).toEqual([-500, -500]);\n    expect(result.error).toBeNull();\n  });\n});\n",
+  "allow": [
+    "node",
+    "npx",
+    "git",
+    "env"
+  ],
+  "report": "I have a rule for our shared utilities bill that splits it 50% / 50% between two categories (\"a fixed percent of the remainder\", 50 on each split, no other splits). A $10.01 bill was imported, and the rule split it into -$5.00 and -$5.00, so the transaction shows up as an unbalanced split with 1 cent \"left\" that I have to fix by hand. A $10.00 bill splits fine. I expected the two halves to add up to the bill, e.g. -$5.01 and -$5.00.",
+  "target": "split actions in Actual's transaction rules (`Rule` in packages/loot-core/src/server/rules, `rule.exec(transaction)`)",
+  "docs": "Rules can split a matching transaction into several child transactions (the rule editor's \"Split into multiple transactions\"). Each split gets a `set-split-amount` action that says how its amount is set (rule editor labels):\n\n- **a fixed amount**: the split gets exactly that amount.\n- **a fixed percent of the remainder**: the split gets that percent of what is left of the transaction's amount after the fixed-amount splits.\n- **an equal portion of the remainder**: what is left after the fixed amounts and percents is shared equally between these splits; when it can't be divided evenly, the last of them takes the leftover cents.\n\nAmounts are integers in cents (`-1001` is -$10.01). A split transaction is valid when its children add up to the parent's amount; `rule.exec()` returns the parent with its `subtransactions`, and with `error: null` when they balance. When they don't (for example fixed amounts that exceed the total, or percents that don't cover it), `error` is `{ type: 'SplitTransactionError', version: 1, difference }`, where `difference` is the parent's amount minus the children's total, and the app shows the transaction as an unbalanced split for the user to fix.",
+  "docsNote": "Actual's docs don't describe split rules. Labels from desktop-client/src/util/rule.ts getAllocationMethods; the rest describes rule.ts and shared/transactions.ts (recalculateSplit, SplitTransactionError) at the buggy revision. Doesn't say how percents are rounded."
+}

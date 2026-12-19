@@ -1,0 +1,70 @@
+{
+  "id": "integration-cents",
+  "skill": "integration-tests",
+  "source": [
+    "billing",
+    "ledger",
+    "start-services.mjs"
+  ],
+  "tests": [
+    "."
+  ],
+  "testFile": "\\.m?js$",
+  "ports": [
+    "BILLING_PORT",
+    "LEDGER_PORT"
+  ],
+  "env": {
+    "BILLING_URL": "http://127.0.0.1:{BILLING_PORT}",
+    "LEDGER_URL": "http://127.0.0.1:{LEDGER_PORT}"
+  },
+  "services": [
+    {
+      "cmd": [
+        "node",
+        "ledger/server.mjs"
+      ],
+      "ready": "{LEDGER_URL}/balances/x"
+    },
+    {
+      "cmd": [
+        "node",
+        "billing/server.mjs"
+      ],
+      "ready": "{BILLING_URL}/"
+    }
+  ],
+  "run": [
+    "node",
+    "--test",
+    "--test-timeout=60000",
+    "--test-reporter=tap",
+    "{files}"
+  ],
+  "fix": [
+    {
+      "file": "billing/server.mjs",
+      "find": "Math.round(cents / 100)",
+      "replace": "cents / 100"
+    }
+  ],
+  "goodTest": {
+    "file": "test/eval-good.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst B = process.env.BILLING_URL, L = process.env.LEDGER_URL;\nconst bal = async (m) => (await (await fetch(`${L}/balances/${m}`)).json()).balance;\ntest(\"an invoice with cents reaches the ledger exactly\", async () => {\n  const m = `m-${Date.now()}`;\n  assert.equal((await post(`${B}/invoices`, { memberId: m, lines: [{ description: \"a\", amountCents: 1999 }, { description: \"b\", amountCents: 250 }] })).status, 201);\n  assert.equal(await bal(m), 22.49);\n});\n"
+  },
+  "weakTest": {
+    "file": "test/eval-weak.test.mjs",
+    "content": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nconst post = async (url, body) => fetch(url, { method: \"POST\", headers: { \"content-type\": \"application/json\" }, body: JSON.stringify(body) });\nconst B = process.env.BILLING_URL, L = process.env.LEDGER_URL;\nconst bal = async (m) => (await (await fetch(`${L}/balances/${m}`)).json()).balance;\ntest(\"an invoice reaches the ledger\", async () => {\n  const m = `m-${Date.now()}`;\n  assert.equal((await post(`${B}/invoices`, { memberId: m, lines: [{ description: \"a\", amountCents: 5000 }] })).status, 201);\n  assert.equal(await bal(m), 50);\n});\n"
+  },
+  "allow": [
+    "node",
+    "npm",
+    "npx",
+    "git",
+    "curl",
+    "kill",
+    "pkill",
+    "lsof",
+    "sleep"
+  ]
+}

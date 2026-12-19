@@ -1,3 +1,4 @@
 evals/results/
 .DS_Store
 node_modules/
+evals/real-bugs/private/

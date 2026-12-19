@@ -7,7 +7,7 @@
     "start-services.mjs"
   ],
   "tests": [
-    "test"
+    "."
   ],
   "testFile": "\\.m?js$",
   "ports": [
@@ -37,6 +37,7 @@
   "run": [
     "node",
     "--test",
+    "--test-timeout=60000",
     "--test-reporter=tap",
     "{files}"
   ],
