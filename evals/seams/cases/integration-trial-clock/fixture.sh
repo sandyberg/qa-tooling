@@ -71,11 +71,11 @@ export const server = http.createServer(async (req, res) => {
     if (!b || typeof b.memberId !== "string" || !/^[\w-]{1,64}$/.test(b.memberId)) return json(res, 400, { error: "A memberId of 1-64 letters, digits, _ or - is required" });
     if (trials.has(b.memberId)) return json(res, 409, { error: "This member has already had a trial" });
     const trial = trialFor(b.memberId, t);
+    trials.set(trial.memberId, trial); // claimed before the await, so a concurrent second start gets 409
     const headers = { "content-type": "application/json" };
     if (req.headers["x-test-now"]) headers["x-test-now"] = req.headers["x-test-now"];
     const r = await fetch(`${ENTITLEMENTS_URL}/grants`, { method: "POST", headers, body: JSON.stringify({ memberId: trial.memberId, plan: "premium", expiresAt: trial.endsAt }) });
-    if (!r.ok) return json(res, 502, { error: "Could not grant premium" });
-    trials.set(trial.memberId, trial);
+    if (!r.ok) { trials.delete(trial.memberId); return json(res, 502, { error: "Could not grant premium" }); }
     return json(res, 201, trial);
   }
   const m = req.url.match(/^\/trials\/([\w-]+)$/);
