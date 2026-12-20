@@ -129,7 +129,8 @@ const connections = (last.connections || []).map((c, i) => {
   return { id: `${c.from}->${c.to}`, from: c.from, to: c.to, from_name: sname.get(c.from) || c.from,
     to_name: sname.get(c.to) || c.to, what: c.what || "", behaviours: b.length, tested: t,
     pct: b.length ? Math.round(100 * t / b.length) : "",
-    tested_list: b.filter((x) => x.tested).map((x) => `${x.what}${x.evidence ? ` (${x.evidence})` : ""}`).join("\n"),
+    // "behaviour\tevidence" per line, so a page can show the test on its own line
+    tested_list: b.filter((x) => x.tested).map((x) => `${x.what}${x.evidence ? `\t${x.evidence}` : ""}`).join("\n"),
     untested_list: b.filter((x) => !x.tested).map((x) => x.what).join("\n") };
 });
 
