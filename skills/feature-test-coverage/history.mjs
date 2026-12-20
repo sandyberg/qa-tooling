@@ -76,30 +76,44 @@ const item = (state, w) => ({ state, id: w.id, priority: w.priority, title: w.ti
   feature_name: fname.get(w.feature) || w.feature, kind: w.kind, gap: status.get(`${w.feature}|${w.kind}`) || "",
   size: w.size, where: w.where, why: w.why, must_assert: list(w.must_assert),
   acceptance_criteria: list(w.acceptance_criteria), spec: list(w.spec) });
-// A ready-to-paste Claude Code prompt per work item, naming the qa-tools skill for its kind of test.
+// The qa-tools skill for each kind of test.
 const SKILL = { unit: "unit-tests", component: "component-tests", integration: "integration-tests",
   story: "component-tests", e2e: "e2e-tests" };
-const promptFor = (w) => {
-  const lines = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => `- ${x}`).join("\n");
-  return [
-    `In the ${last.repo || "this"} repo, write the ${w.kind} test for work item ${w.id}: ${w.title}.`,
-    `Use the qa-tools:${SKILL[w.kind] || "unit-tests"} skill${w.kind === "story" ? " (a Storybook story test)" : ""}.`,
+const items = (last.work_items || []).map((w) => item("open", w));
+
+// batches.csv: one prompt per batch of work items, not per item. Group by kind, keep a feature's items together,
+// and pack in priority order up to MAX items (about one reviewable pull request). The prompt names the items and
+// points at test-coverage.json for their details, so it stays short however many items there are.
+const MAX = 6;
+const batches = [];
+for (const kind of KINDS) {
+  const ws = (last.work_items || []).filter((w) => w.kind === kind).sort((a, b) => a.priority - b.priority);
+  const byFeature = [];
+  for (const w of ws) { let g = byFeature.find((x) => x.feature === w.feature); if (!g) byFeature.push(g = { feature: w.feature, items: [] }); g.items.push(w); }
+  let cur = null;
+  for (const g of byFeature) for (let i = 0; i < g.items.length; i += MAX) {
+    const chunk = g.items.slice(i, i + MAX);
+    if (!cur || cur.items.length + chunk.length > MAX) batches.push(cur = { kind, items: [] });
+    cur.items.push(...chunk);
+  }
+}
+batches.forEach((b, i) => {
+  const feats = [...new Set(b.items.map((w) => fname.get(w.feature) || w.feature))];
+  b.id = `B${i + 1}`;
+  b.title = feats.length === 1 ? feats[0] : `${feats[0]} and ${feats.length - 1} more feature${feats.length > 2 ? "s" : ""}`;
+  b.prompt = [
+    `In the ${last.repo || "this"} repo, write the ${b.items.length} ${b.kind} test${b.items.length > 1 ? "s" : ""} for these work items, in this order:`,
+    ...b.items.map((w) => `- ${w.id}: ${w.title}`),
     ``,
-    `Feature: ${fname.get(w.feature) || w.feature}`,
-    `Where it goes: ${w.where || "follow this repo's conventions"}`,
-    `Why: ${w.why || ""}`,
+    `Use the qa-tools:${SKILL[b.kind] || "unit-tests"} skill${b.kind === "story" ? " (Storybook story tests)" : ""}.`,
+    `Each work item's details are in test-coverage.json at the repo root: what it must check, where it goes, when it's done,`,
+    `and the docs to take expected values from (never from the code under test). If that file isn't there, ask me for it.`,
     ``,
-    `It must check:`, lines(w.must_assert),
-    ``,
-    `Take expected values from ${(Array.isArray(w.spec) ? w.spec.join("; ") : w.spec) || "the docs or the ticket"}, never from the code under test.`,
-    ``,
-    `Done when:`, lines(w.acceptance_criteria),
-    ``,
-    `Run it, then do the break-it check: break the line it protects, see the test fail, restore it, and show me the table.`,
-    `Don't change product code. If the test finds a bug, leave it failing and tell me.`,
+    `For each item: write the test, run it, then do the break-it check (break the line it protects, see the test fail,`,
+    `restore it). At the end, show one table: item, test name, passes on current code, fails when broken, notes.`,
+    `Don't change product code. If a test finds a bug, leave it failing and list it under "Bugs found".`,
   ].join("\n");
-};
-const items = (last.work_items || []).map((w) => ({ ...item("open", w), prompt: promptFor(w) }));
+});
 if (prev) {
   const now = new Set((last.work_items || []).map((w) => `${w.feature}|${w.kind}|${w.title}`));
   for (const w of prev.work_items || [])
@@ -126,7 +140,9 @@ fs.writeFileSync(path.join(out, "matrix.csv"), csv(matrix,
   ["feature", "name", "risk", ...KINDS, "changed", ...KINDS.map((k) => `${k}_reason`)]));
 fs.writeFileSync(path.join(out, "items.csv"), csv(items,
   ["state", "id", "priority", "title", "feature", "feature_name", "kind", "gap", "size", "where", "why",
-   "must_assert", "acceptance_criteria", "spec", "prompt"]));
+   "must_assert", "acceptance_criteria", "spec"]));
+fs.writeFileSync(path.join(out, "batches.csv"), csv(batches.map((b) => ({ id: b.id, kind: b.kind, title: b.title,
+  count: b.items.length, items: b.items.map((w) => w.id).join(" "), prompt: b.prompt })), ["id", "kind", "title", "count", "items", "prompt"]));
 if (services.length) {
   fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind"]));
   fs.writeFileSync(path.join(out, "connections.csv"), csv(connections,
