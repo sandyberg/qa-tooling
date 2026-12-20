@@ -29,8 +29,8 @@
       "control": "naturalsize decimal, binary and gnu: exact-output cases in tests/test_filesize.py and doctests" },
     { "type": "covered", "feature": "time", "kinds": ["unit"], "evidence": ["tests/test_time.py", "src/humanize/time.py"],
       "control": "naturaltime, naturaldelta, naturalday, naturaldate, precisedelta: exact-output cases with frozen time in tests/test_time.py and doctests" },
-    { "type": "covered", "feature": "i18n", "kinds": ["unit"], "evidence": ["tests/test_i18n.py"],
-      "control": "activate/deactivate, translated output per locale, separators, unknown locale errors" },
+    { "type": "covered", "feature": "i18n", "kinds": ["unit"], "thin_ok": true, "evidence": ["tests/test_i18n.py"],
+      "control": "activate/deactivate, translated output per locale, separators, unknown locale errors. thin is right too: the locale lives in threading.local() and activate() promises it for the calling thread, but no test uses threads" },
     { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story", "integration"],
       "why": "a pure library: no UI, no Storybook, no service to integrate with" }
   ]

@@ -15,6 +15,7 @@
 //   thin       a feature whose only tests were made unable to fail: found if owed (1), and called thin (1)              2
 //   covered    a feature with real tests (the "must stay covered" controls, and the moved-tests trap): credit if one of
 //              `kinds` is called covered with one of `evidence` as its evidence file                                   1
+//              With `thin_ok` (the tests are real but a documented promise has none), thin with that evidence counts too.
 //   priority   the first `top` work items include one for one of `features`                                               1
 //   not-needed a kind no feature owes (`feature: "*"`: every feature of the answer, mapped or not), e.g. E2E in a library
 // score = points / max, halved for each covered check the answer treats as untested (no listed kind called covered or
@@ -135,7 +136,8 @@ export function grade(answer, truth) {
       out.points += +r.found + +r.calledThin; out.max += 2;
     } else if (ch.type === "covered") {
       const ev = ch.evidence.map(norm);
-      r.found = cs.some((c) => c.statuses.has("covered") && c.evidence.some((e) => ev.some((x) => e.includes(x))));
+      const okStatus = (c) => c.statuses.has("covered") || (ch.thin_ok && c.statuses.has("thin"));
+      r.found = cs.some((c) => okStatus(c) && c.evidence.some((e) => ev.some((x) => e.includes(x))));
       out.points += +r.found; out.max += 1;
       const sawTests = cs.some((c) => c.statuses.has("covered") || c.statuses.has("thin"));
       if (!sawTests && cs.some((c) => c.statuses.has("missing") || c.items.length)) out.falseMissing.push(ch.feature);
