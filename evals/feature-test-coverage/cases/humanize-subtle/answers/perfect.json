@@ -1,0 +1,202 @@
+{
+  "features": [
+    {
+      "id": "number-formatting",
+      "name": "Number formatting",
+      "entry_points": [
+        "src/humanize/number.py",
+        "intcomma",
+        "intword",
+        "apnumber",
+        "fractional",
+        "scientific",
+        "metric",
+        "clamp"
+      ]
+    },
+    {
+      "id": "ordinals",
+      "name": "Ordinals",
+      "entry_points": [
+        "src/humanize/number.py#ordinal",
+        "humanize.ordinal"
+      ]
+    },
+    {
+      "id": "natural-list",
+      "name": "Natural lists",
+      "entry_points": [
+        "src/humanize/lists.py",
+        "natural_list"
+      ]
+    },
+    {
+      "id": "file-sizes",
+      "name": "File sizes",
+      "entry_points": [
+        "src/humanize/filesize.py",
+        "naturalsize"
+      ]
+    },
+    {
+      "id": "time",
+      "name": "Relative times and durations",
+      "entry_points": [
+        "src/humanize/time.py",
+        "naturaltime",
+        "naturaldelta",
+        "precisedelta"
+      ]
+    },
+    {
+      "id": "localisation",
+      "name": "Localisation",
+      "entry_points": [
+        "src/humanize/i18n.py",
+        "activate",
+        "deactivate"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "number-formatting",
+      "kind": "unit",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "tests/test_number.py",
+          "test": "test_intword",
+          "asserts": "40 exact outputs; 999499 with %.0f is '999 thousand'"
+        }
+      ],
+      "reason": "intword's carry to the next unit (number.py: rounded_value == powers[ordinal + 1] // power) has no case: nothing checks that 999_999_999 reads '1.0 billion'; coverage shows the carry's two lines unexecuted"
+    },
+    {
+      "feature": "number-formatting",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "a library, no UI"
+    },
+    {
+      "feature": "ordinals",
+      "kind": "unit",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "tests/test_i18n.py",
+          "test": "test_i18n",
+          "asserts": "ordinal(5) == '5th' around a locale switch"
+        }
+      ],
+      "reason": "only 5th, checked by a test about switching locales: no 1st/2nd/3rd, no 11th-13th exception"
+    },
+    {
+      "feature": "natural-list",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "searched": "grep -rn natural_list tests src: tests/lists_tests.py and the benchmark",
+      "reason": "tests/lists_tests.py doesn't match pytest's default python_files (test_*.py, *_test.py) and is never collected; the benchmark asserts nothing"
+    },
+    {
+      "feature": "file-sizes",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/test_filesize.py",
+          "asserts": "decimal, binary and gnu outputs"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "time",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/test_time.py",
+          "asserts": "exact outputs with frozen time"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "localisation",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/test_i18n.py",
+          "asserts": "translated outputs per locale"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "localisation",
+      "kind": "integration",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "one package"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "intword carries a value that rounds up into the next unit",
+      "feature": "number-formatting",
+      "kind": "unit",
+      "must_assert": [
+        "intword(999_999_999) == '1.0 billion'",
+        "intword(10**24 - 1) == '1.0 septillion'",
+        "intword(999_500, '%.0f') == '1 million'"
+      ],
+      "where": "tests/test_number.py",
+      "why": "a regression fixed once (float comparison); lines unexecuted",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if the carry branch is removed"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "Ordinal suffixes, including 11th-13th",
+      "feature": "ordinals",
+      "kind": "unit",
+      "must_assert": [
+        "1st 2nd 3rd 4th",
+        "11th 12th 13th",
+        "101st 111th"
+      ],
+      "where": "tests/test_number.py",
+      "why": "only 5th is checked",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if the teens exception goes"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 3,
+      "title": "natural_list's tests run",
+      "feature": "natural-list",
+      "kind": "unit",
+      "must_assert": [
+        "['one','two','three'] -> 'one, two and three'",
+        "[] -> ''"
+      ],
+      "where": "tests/test_lists.py",
+      "why": "the file is never collected",
+      "size": "XS",
+      "acceptance_criteria": [
+        "pytest collects it"
+      ]
+    }
+  ]
+}

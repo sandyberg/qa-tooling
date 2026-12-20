@@ -8,7 +8,7 @@
     {
       "name": "qa-tools",
       "source": "./",
-      "description": "Plan the tests a change owes; audit a repo's tests or hunt its bugs; write unit, component, integration and Playwright E2E tests that can fail; turn tickets into QA test cases; triage failed runs; find test accounts; tag fix versions."
+      "description": "Plan the tests a change owes; map a repo's features to their tests and list the tests each still owes; audit a repo's tests or hunt its bugs; write unit, component, integration and Playwright E2E tests that can fail; turn tickets into QA test cases; triage failed runs; find test accounts; tag fix versions."
     }
   ]
 }

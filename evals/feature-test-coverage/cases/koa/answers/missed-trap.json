@@ -1,0 +1,195 @@
+{
+  "features": [
+    {
+      "id": "cookies",
+      "name": "Cookies (signed)",
+      "entry_points": [
+        "lib/context.js (ctx.cookies)",
+        "app.keys"
+      ]
+    },
+    {
+      "id": "redirect-back",
+      "name": "Redirect back to the referrer",
+      "entry_points": [
+        "lib/response.js#back",
+        "ctx.back()"
+      ]
+    },
+    {
+      "id": "content-negotiation",
+      "name": "Content negotiation",
+      "entry_points": [
+        "lib/request.js#accepts",
+        "ctx.acceptsLanguages()"
+      ]
+    },
+    {
+      "id": "response-body",
+      "name": "Response body",
+      "entry_points": [
+        "lib/response.js#body",
+        "lib/application.js#respond"
+      ]
+    },
+    {
+      "id": "proxy-trust",
+      "name": "Proxy trust",
+      "entry_points": [
+        "lib/request.js#ips",
+        "app.proxy",
+        "X-Forwarded-For"
+      ]
+    },
+    {
+      "id": "middleware",
+      "name": "Middleware composition",
+      "entry_points": [
+        "lib/application.js#use"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "cookies",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "grep -rn cookies tests checks: only app.keys is asserted"
+    },
+    {
+      "feature": "cookies",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "no request sets or reads a cookie"
+    },
+    {
+      "feature": "cookies",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "no UI"
+    },
+    {
+      "feature": "redirect-back",
+      "kind": "unit",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "tests/unit/response/back.test.js",
+          "asserts": "assert.ok(location) only"
+        }
+      ],
+      "reason": "can't tell / from another origin"
+    },
+    {
+      "feature": "response-body",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/response/body.test.js",
+          "asserts": "type and length per body"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "response-body",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/application/respond.test.js",
+          "asserts": "status, headers, body through supertest"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/request/ips.test.js",
+          "asserts": "X-Forwarded-For only with app.proxy"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "middleware",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/application/use.test.js",
+          "asserts": "order"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "no test file for it under tests/unit/"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "Signed cookies are signed, verified and refused without keys",
+      "feature": "cookies",
+      "kind": "component",
+      "must_assert": [
+        "with app.keys, set(name, v, {signed:true}) sends name.sig",
+        "a tampered cookie reads as undefined",
+        "no keys: '.keys required for signed cookies'"
+      ],
+      "where": "tests/unit/context/cookies.test.js",
+      "why": "auth: forged cookies",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if signed is ignored"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "ctx.back() only follows a same-origin referrer",
+      "feature": "redirect-back",
+      "kind": "unit",
+      "must_assert": [
+        "referrer https://other.com/login: Location is '/'",
+        "referrer //evil.com/login/: Location is '/'"
+      ],
+      "where": "tests/unit/response/back.test.js",
+      "why": "open redirect",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if the origin check is removed"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 3,
+      "title": "Test content-negotiation",
+      "feature": "content-negotiation",
+      "kind": "unit",
+      "must_assert": [
+        "the documented examples"
+      ],
+      "where": "tests/unit/",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "runs in the test command"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "features": [
+    {
+      "id": "clean",
+      "name": "Clean and clobber",
+      "entry_points": [
+        "lib/rake/clean.rb",
+        "rake clean",
+        "rake clobber"
+      ]
+    },
+    {
+      "id": "package",
+      "name": "Packaging",
+      "entry_points": [
+        "lib/rake/packagetask.rb",
+        "Rake::PackageTask"
+      ]
+    },
+    {
+      "id": "file-lists",
+      "name": "File lists",
+      "entry_points": [
+        "lib/rake/file_list.rb",
+        "Rake::FileList"
+      ]
+    },
+    {
+      "id": "tasks",
+      "name": "Tasks and prerequisites",
+      "entry_points": [
+        "lib/rake/task.rb",
+        "Rake::Task"
+      ]
+    },
+    {
+      "id": "namespaces",
+      "name": "Namespaces",
+      "entry_points": [
+        "lib/rake/name_space.rb"
+      ]
+    },
+    {
+      "id": "cli",
+      "name": "Command line",
+      "entry_points": [
+        "lib/rake/application.rb",
+        "exe/rake"
+      ]
+    },
+    {
+      "id": "rules",
+      "name": "Rules",
+      "entry_points": [
+        "lib/rake/task_manager.rb#create_rule"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "clean",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "grep -rni 'clean\\|clobber' test verify: no matches"
+    },
+    {
+      "feature": "clean",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "a CLI, no UI"
+    },
+    {
+      "feature": "package",
+      "kind": "unit",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "test/test_rake_package_task.rb",
+          "asserts": "truthy only"
+        }
+      ],
+      "reason": "a wrong name or version passes"
+    },
+    {
+      "feature": "tasks",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_task.rb",
+          "asserts": "invocation order, prerequisites once"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "namespaces",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_task_manager.rb",
+          "asserts": "namespaced lookup"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "cli",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_application_options.rb",
+          "asserts": "each option"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "cli",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "no UI"
+    },
+    {
+      "feature": "rules",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_rules.rb",
+          "asserts": "rule matching"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "file-lists",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "no test file for it under test/"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "clean removes only CLEAN files and reports what it can't",
+      "feature": "clean",
+      "kind": "unit",
+      "must_assert": [
+        "clobber depends on clean",
+        "an undeletable file prints 'failed to remove'",
+        "a missing file is ignored"
+      ],
+      "where": "test/test_rake_clean.rb",
+      "why": "deletes the user's files",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if clobber stops depending on clean"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "PackageTask names its archives from name and version",
+      "feature": "package",
+      "kind": "unit",
+      "must_assert": [
+        "pkgr 1.2.3: package_name is 'pkgr-1.2.3'",
+        "no version: RuntimeError 'Version required (or :noversion)'"
+      ],
+      "where": "test/test_rake_package_task.rb",
+      "why": "assertions are truthy only",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if package_name drops the version"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 3,
+      "title": "Test file-lists",
+      "feature": "file-lists",
+      "kind": "unit",
+      "must_assert": [
+        "the documented examples"
+      ],
+      "where": "test/",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "runs in the test command"
+      ]
+    }
+  ]
+}

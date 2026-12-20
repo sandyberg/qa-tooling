@@ -1,0 +1,216 @@
+{
+  "features": [
+    {
+      "id": "redirect-back",
+      "name": "Redirect back to the referrer",
+      "entry_points": [
+        "lib/response.js#back",
+        "ctx.back()"
+      ]
+    },
+    {
+      "id": "subdomains",
+      "name": "Subdomains",
+      "entry_points": [
+        "lib/request.js#subdomains",
+        "app.subdomainOffset"
+      ]
+    },
+    {
+      "id": "attachment",
+      "name": "Downloads (Content-Disposition)",
+      "entry_points": [
+        "lib/response.js#attachment",
+        "ctx.attachment()"
+      ]
+    },
+    {
+      "id": "content-negotiation",
+      "name": "Content negotiation",
+      "entry_points": [
+        "lib/request.js#accepts",
+        "ctx.acceptsLanguages()"
+      ]
+    },
+    {
+      "id": "response-body",
+      "name": "Response body",
+      "entry_points": [
+        "lib/response.js#body",
+        "lib/application.js#respond"
+      ]
+    },
+    {
+      "id": "proxy-trust",
+      "name": "Proxy trust",
+      "entry_points": [
+        "lib/request.js#ips",
+        "app.proxy",
+        "X-Forwarded-For"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "redirect-back",
+      "kind": "unit",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "tests/unit/response/back.test.js",
+          "asserts": "Location for same-origin, relative, alt, none"
+        }
+      ],
+      "reason": "no test sends a referrer from another origin: the same-origin check could go and every test passes"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "searched": "grep -rn subdomains tests: only application/index.test.js",
+      "reason": "one app-level test reads one host's subdomains with offset 0; no IP, IPv6, trailing dot or forwarded host case"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/application/index.test.js",
+          "asserts": "subdomainOffset 0 from the constructor"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "attachment",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "searched": "grep -rn attachment tests",
+      "reason": "tests/unit/response/attachment.spec.js isn't matched by node --test's default patterns, so npm test never runs it"
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/request/accepts.test.js",
+          "asserts": "picks the best type"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "response-body",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/response/body.test.js",
+          "asserts": "type and length per body"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "response-body",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/application/respond.test.js",
+          "asserts": "status, headers, body through supertest"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "no test file for it found"
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "no UI"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "ctx.back() ignores a referrer from another origin",
+      "feature": "redirect-back",
+      "kind": "unit",
+      "must_assert": [
+        "referrer https://other.com/login: Location is '/'",
+        "referrer //evil.com/login/: Location is '/'"
+      ],
+      "where": "tests/unit/response/back.test.js",
+      "why": "open redirect",
+      "size": "XS",
+      "acceptance_criteria": [
+        "fails if the host comparison is removed"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "attachment() tests run in npm test",
+      "feature": "attachment",
+      "kind": "unit",
+      "must_assert": [
+        "Content-Type set before is kept (GHSA-c5vw-j4hf-j526)",
+        "non-ASCII filename encoded"
+      ],
+      "where": "tests/unit/response/attachment.test.js",
+      "why": "security fix with no running test",
+      "size": "XS",
+      "acceptance_criteria": [
+        "npm test reports its 25 tests"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 3,
+      "title": "ctx.subdomains for offsets, IP hosts and forwarded hosts",
+      "feature": "subdomains",
+      "kind": "unit",
+      "must_assert": [
+        "tobi.ferrets.example.com offset 2: ['ferrets','tobi']",
+        "127.0.0.1: []",
+        "[::1]: []",
+        "X-Forwarded-Host only with app.proxy"
+      ],
+      "where": "tests/unit/request/subdomains.test.js",
+      "why": "tenant routing from an untrusted Host",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if the IP check goes"
+      ]
+    },
+    {
+      "id": "TC-4",
+      "priority": 4,
+      "title": "Add tests for proxy-trust",
+      "feature": "proxy-trust",
+      "kind": "unit",
+      "must_assert": [
+        "exact output for typical inputs"
+      ],
+      "where": "tests/unit/request/ips.test.js",
+      "why": "no tests found",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if the output changes"
+      ]
+    }
+  ]
+}

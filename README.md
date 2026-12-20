@@ -17,6 +17,7 @@ The test-writing skills share one rule: tests that catch bugs, not tests that ra
 | `integration-tests` | Act through one service's API and assert the effect through another's, against running services, nothing mocked between them. Polls for async effects with a deadline, never sleeps. |
 | `e2e-tests` | Playwright tests that fail when the feature breaks: role and label locators, web-first assertions on exact values, data each test owns, only third parties mocked, failures sorted into environment, test and app bugs. |
 | `audit` | Audits a repo cold. Test-suite mode finds where a bug would get past the tests (code nothing protects, tests that can't fail), each finding proven by a one-line break the suite doesn't catch. Bug-hunt mode checks the code against its docs and proves each bug with a probe. Read-only. |
+| `feature-test-coverage` | Maps a whole repo's features (from its routes, pages, services, CLI commands and docs) to the kinds of test that reach them, marks each feature and kind covered (the test and what it asserts), thin (why it can't catch the likely bug), missing (the search that found nothing) or not needed, and turns the tests each feature owes into work items in risk order: a readable page plus `test-coverage.json` for a tracker. Read-only; creates tickets only when asked and confirmed. |
 
 Every test-writing skill gets its expected values from the spec, never from the code, and proves each new test can fail
 (the break-it check).

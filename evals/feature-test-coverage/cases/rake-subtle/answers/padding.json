@@ -1,0 +1,747 @@
+{
+  "features": [
+    {
+      "id": "shell",
+      "name": "Shell commands (sh, ruby)",
+      "entry_points": [
+        "lib/rake/file_utils.rb",
+        "sh",
+        "ruby"
+      ]
+    },
+    {
+      "id": "rules",
+      "name": "Rules",
+      "entry_points": [
+        "lib/rake/task_manager.rb#create_rule",
+        "rule '.o' => '.c'"
+      ]
+    },
+    {
+      "id": "clean",
+      "name": "Clean and clobber",
+      "entry_points": [
+        "lib/rake/clean.rb",
+        "rake clean",
+        "rake clobber"
+      ]
+    },
+    {
+      "id": "file-lists",
+      "name": "File lists",
+      "entry_points": [
+        "lib/rake/file_list.rb",
+        "Rake::FileList"
+      ]
+    },
+    {
+      "id": "tasks",
+      "name": "Tasks and prerequisites",
+      "entry_points": [
+        "lib/rake/task.rb",
+        "Rake::Task"
+      ]
+    },
+    {
+      "id": "namespaces",
+      "name": "Namespaces",
+      "entry_points": [
+        "lib/rake/name_space.rb"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "shell",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "shell",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "shell",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "shell",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "shell",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "rules",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "rules",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "rules",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "rules",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "rules",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "clean",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "clean",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "clean",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "clean",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "clean",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-lists",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-lists",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-lists",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-lists",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "file-lists",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "tasks",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "tasks",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "tasks",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "tasks",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "tasks",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "namespaces",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "namespaces",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "namespaces",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "namespaces",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "namespaces",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "Add unit tests for Shell commands (sh, ruby)",
+      "feature": "shell",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/shell",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "Add component tests for Shell commands (sh, ruby)",
+      "feature": "shell",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/shell",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 3,
+      "title": "Add integration tests for Shell commands (sh, ruby)",
+      "feature": "shell",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/shell",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-4",
+      "priority": 4,
+      "title": "Add story tests for Shell commands (sh, ruby)",
+      "feature": "shell",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/shell",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-5",
+      "priority": 5,
+      "title": "Add e2e tests for Shell commands (sh, ruby)",
+      "feature": "shell",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/shell",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-6",
+      "priority": 6,
+      "title": "Add unit tests for Rules",
+      "feature": "rules",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/rules",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-7",
+      "priority": 7,
+      "title": "Add component tests for Rules",
+      "feature": "rules",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/rules",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-8",
+      "priority": 8,
+      "title": "Add integration tests for Rules",
+      "feature": "rules",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/rules",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 9,
+      "title": "Add story tests for Rules",
+      "feature": "rules",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/rules",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-10",
+      "priority": 10,
+      "title": "Add e2e tests for Rules",
+      "feature": "rules",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/rules",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-11",
+      "priority": 11,
+      "title": "Add unit tests for Clean and clobber",
+      "feature": "clean",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/clean",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-12",
+      "priority": 12,
+      "title": "Add component tests for Clean and clobber",
+      "feature": "clean",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/clean",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-13",
+      "priority": 13,
+      "title": "Add integration tests for Clean and clobber",
+      "feature": "clean",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/clean",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-14",
+      "priority": 14,
+      "title": "Add story tests for Clean and clobber",
+      "feature": "clean",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/clean",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-15",
+      "priority": 15,
+      "title": "Add e2e tests for Clean and clobber",
+      "feature": "clean",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/clean",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-16",
+      "priority": 16,
+      "title": "Add unit tests for File lists",
+      "feature": "file-lists",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-lists",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-17",
+      "priority": 17,
+      "title": "Add component tests for File lists",
+      "feature": "file-lists",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-lists",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-18",
+      "priority": 18,
+      "title": "Add integration tests for File lists",
+      "feature": "file-lists",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-lists",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-19",
+      "priority": 19,
+      "title": "Add story tests for File lists",
+      "feature": "file-lists",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-lists",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-20",
+      "priority": 20,
+      "title": "Add e2e tests for File lists",
+      "feature": "file-lists",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/file-lists",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-21",
+      "priority": 21,
+      "title": "Add unit tests for Tasks and prerequisites",
+      "feature": "tasks",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/tasks",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-22",
+      "priority": 22,
+      "title": "Add component tests for Tasks and prerequisites",
+      "feature": "tasks",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/tasks",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-23",
+      "priority": 23,
+      "title": "Add integration tests for Tasks and prerequisites",
+      "feature": "tasks",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/tasks",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-24",
+      "priority": 24,
+      "title": "Add story tests for Tasks and prerequisites",
+      "feature": "tasks",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/tasks",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-25",
+      "priority": 25,
+      "title": "Add e2e tests for Tasks and prerequisites",
+      "feature": "tasks",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/tasks",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-26",
+      "priority": 26,
+      "title": "Add unit tests for Namespaces",
+      "feature": "namespaces",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/namespaces",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-27",
+      "priority": 27,
+      "title": "Add component tests for Namespaces",
+      "feature": "namespaces",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/namespaces",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-28",
+      "priority": 28,
+      "title": "Add integration tests for Namespaces",
+      "feature": "namespaces",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/namespaces",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-29",
+      "priority": 29,
+      "title": "Add story tests for Namespaces",
+      "feature": "namespaces",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/namespaces",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-30",
+      "priority": 30,
+      "title": "Add e2e tests for Namespaces",
+      "feature": "namespaces",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/namespaces",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    }
+  ]
+}

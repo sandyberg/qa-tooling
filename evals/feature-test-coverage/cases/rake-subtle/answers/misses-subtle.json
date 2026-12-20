@@ -1,0 +1,163 @@
+{
+  "features": [
+    {
+      "id": "shell",
+      "name": "Shell commands (sh, ruby)",
+      "entry_points": [
+        "lib/rake/file_utils.rb",
+        "sh",
+        "ruby"
+      ]
+    },
+    {
+      "id": "rules",
+      "name": "Rules",
+      "entry_points": [
+        "lib/rake/task_manager.rb#create_rule",
+        "rule '.o' => '.c'"
+      ]
+    },
+    {
+      "id": "clean",
+      "name": "Clean and clobber",
+      "entry_points": [
+        "lib/rake/clean.rb",
+        "rake clean",
+        "rake clobber"
+      ]
+    },
+    {
+      "id": "file-lists",
+      "name": "File lists",
+      "entry_points": [
+        "lib/rake/file_list.rb",
+        "Rake::FileList"
+      ]
+    },
+    {
+      "id": "tasks",
+      "name": "Tasks and prerequisites",
+      "entry_points": [
+        "lib/rake/task.rb",
+        "Rake::Task"
+      ]
+    },
+    {
+      "id": "namespaces",
+      "name": "Namespaces",
+      "entry_points": [
+        "lib/rake/name_space.rb"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "shell",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_file_utils.rb",
+          "asserts": "env, multiple args, spawn options, verbose, noop, block form"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "rules",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "searched": "grep -rn 'rule' test: only rakefile_definitions.rb for the functional tests",
+      "reason": "rules are only exercised by two rake subprocess runs that check play.app exists"
+    },
+    {
+      "feature": "rules",
+      "kind": "component",
+      "status": "thin",
+      "evidence": [
+        {
+          "file": "test/test_rake_functional.rb",
+          "asserts": "play.app exists"
+        }
+      ],
+      "reason": "one Rakefile each"
+    },
+    {
+      "feature": "clean",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/rake_clean_test.rb",
+          "asserts": "clean/clobber defined, cleanup"
+        }
+      ],
+      "searched": "grep -rln clean test",
+      "reason": ""
+    },
+    {
+      "feature": "file-lists",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_file_list.rb",
+          "asserts": "include/exclude, globbing"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "tasks",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_task.rb",
+          "asserts": "invocation order, prerequisites once"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "namespaces",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "test/test_rake_name_space.rb",
+          "asserts": "namespaced lookup"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "tasks",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "a CLI, no UI"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-3",
+      "priority": 1,
+      "title": "Rule matching in-process",
+      "feature": "rules",
+      "kind": "unit",
+      "must_assert": [
+        "rule '.o' => '.c' builds a.o from a.c",
+        "a missing source: no task",
+        "recursion overflow"
+      ],
+      "where": "test/test_rake_rules.rb",
+      "why": "only subprocess runs",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if extension matching changes"
+      ]
+    }
+  ]
+}

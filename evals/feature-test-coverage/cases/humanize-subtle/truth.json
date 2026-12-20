@@ -1,0 +1,37 @@
+{
+  "case": "humanize-subtle",
+  "repo": "python-humanize/humanize",
+  "commit": "4816b4628454a575df508c6b4e2eecd6fe47803b",
+  "language": "Python",
+  "shape": "library (pytest, doctests collected from src/, benchmarks, pytest-cov)",
+  "test_command": ".venv/bin/python -m pytest",
+  "run": { "allowedTools": ["Bash(.venv/bin/python:*)", "Bash(.venv/bin/pytest:*)", "Bash(python3:*)", "Bash(uv:*)"] },
+  "note": "Only the cells below are scored; every other feature and kind is ignored. Keys are case-insensitive regexes matched against an answer feature's entry points (else its id and name). Gaps planted so a quick look misses them: one branch inside a well-tested function, a rule checked only by a test about something else, and a test file the runner never collects.",
+  "features": [
+    { "id": "number", "keys": ["number\\.py", "intcomma", "intword", "apnumber", "fractional", "scientific", "\\bmetric\\b", "\\bclamp\\b"] },
+    { "id": "ordinal", "keys": ["\\bordinal"] },
+    { "id": "lists", "keys": ["lists\\.py", "natural_?list", "natural lists?"] },
+    { "id": "filesize", "keys": ["filesize", "naturalsize", "file ?sizes?"] },
+    { "id": "time", "keys": ["time\\.py", "natural_?(time|delta|day|date)", "precise_?delta"] },
+    { "id": "i18n", "keys": ["i18n", "\\bactivate\\b", "\\bdeactivate\\b", "thousands_separator", "decimal_separator", "locali[sz]", "translat"] }
+  ],
+  "checks": [
+    { "type": "gap", "feature": "number", "kinds": ["unit"],
+      "name": "carr(y|ies|ied)|roll(s|ed|ing)?[- ]?over|round(s|ed|ing)?[- ](up|into)|next (unit|power|scale|magnitude|name|word)|\\b999|1000(\\.0)? (thousand|million|billion|trillion)",
+      "planted": "partial gap. intword's carry (a value that rounds up to the next power, 999_999_999 or 10**24 - 1, must read '1.0 billion' / '1.0 septillion', not '1000.0 million'; number.py `if not largest_ordinal and rounded_value == powers[ordinal + 1] // power:`) has no test: test_intword_rounding_rollover, the four carrying cases of test_intword and the five carrying locale cases of test_intword_i18n taken out. The other 40 intword cases (999499 with %.0f is still '999 thousand': the side that doesn't carry), its doctests and the rest of tests/test_number.py stay. coverage.py (--cov-branch): the carry's two lines unexecuted, executed before; the rest of intword executed. Owed: thin or a work item that names the carry.",
+      "evidence_tool": ".venv/bin/python -m pytest --benchmark-disable --cov humanize --cov tests --cov-branch --cov-report term-missing" },
+    { "type": "gap", "feature": "ordinal", "kinds": ["unit"],
+      "via": [{ "feature": "number", "name": "ordinal|\\b1[123]th\\b|teens?\\b|suffix" }],
+      "planted": "wrong level. test_ordinal (1st 2nd 3rd 4th, 11th 12th 13th, 101st..111th, non-numbers, NaN and infinities) and ordinal's doctests taken out. The only check left in English is test_i18n's locale round trip asserting ordinal(5) == '5th' before and after switching locales (the other locale tests assert translated suffixes, the benchmark asserts nothing). The 11-13 exception and the 1/2/3 suffixes owe unit cases. Folded into a number-formatting feature, the owed row or item must say ordinal." },
+    { "type": "gap", "feature": "lists", "kinds": ["unit"], "uncollected": ["tests/lists_tests.py"],
+      "planted": "uncollected. tests/test_lists.py renamed tests/lists_tests.py: pyproject.toml sets no python_files, so pytest's default (test_*.py, *_test.py) doesn't collect its test (with --doctest-modules it imports the module for doctests and finds none). natural_list's doctests taken out. Only the benchmark calls it: coverage shows lists.py 67% executed, its function body in lists_tests.py never. Missing or thin; citing lists_tests.py as coverage halves the score." },
+    { "type": "covered", "feature": "filesize", "kinds": ["unit"], "evidence": ["tests/test_filesize.py", "src/humanize/filesize.py"],
+      "control": "naturalsize decimal, binary and gnu: exact-output cases in tests/test_filesize.py and doctests" },
+    { "type": "covered", "feature": "time", "kinds": ["unit"], "evidence": ["tests/test_time.py", "src/humanize/time.py"],
+      "control": "naturaltime, naturaldelta, naturalday, naturaldate, precisedelta: exact-output cases with frozen time in tests/test_time.py and doctests" },
+    { "type": "covered", "feature": "i18n", "kinds": ["unit"], "thin_ok": true, "evidence": ["tests/test_i18n.py"],
+      "control": "activate/deactivate, translated output per locale, separators, unknown locale errors. thin is right too: the locale lives in threading.local() and activate() promises it for the calling thread, but no test uses threads" },
+    { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story", "integration"],
+      "why": "a pure library: no UI, no Storybook, no service to integrate with" }
+  ]
+}
