@@ -78,6 +78,15 @@ Give each an `id`, a `name`, its **entry points** (files, exported names, routes
 its expected behaviour is written, or "none found"). Mark internal features (no UI, run by the team) as such. A person
 should be able to read the list and say "yes, that's our product"; list anything you left out and why.
 
+**Map the services and their connections.** A service is a part that runs or is owned on its own: a deployable
+service, an app, a package, a major internal module with its own boundary (web server, job runner, scorer), plus each
+outside system the code talks to (a database, a queue, another team's API, a CLI it shells out to, the browser, the
+file system). A connection is one direction of traffic between two of them (`web → judges`, `judges → claude CLI`).
+For each connection, list the **behaviours that cross it** from the spec and the code (a request and its answer, an
+error or timeout, a retry, auth, a payload's shape), and for each one whether a test exercises it across that
+connection, with the test as evidence. A stub on one side tests the caller's handling, not the connection: count it
+only for the behaviour it actually checks. Keep it to the connections that matter; a dozen is typical, not fifty.
+
 ## 3. Rank the risk
 
 For each feature, note the signals that apply. How much testing a feature needs depends on what a bug would cost, how
@@ -185,6 +194,13 @@ its runner and command, and the unusual places you found) and **Not assessed**.
              { "feature": "credits", "kind": "component", "status": "thin",
                "evidence": [{ "file": "tests/api/credits.test.ts", "test": "applies a credit", "asserts": "201 only" }],
                "reason": "happy path only: no over-the-total case, no non-owner caller" }],
+  "services": [{ "id": "api", "name": "Billing API", "kind": "internal" },
+               { "id": "stripe", "name": "Stripe", "kind": "external" }],
+  "connections": [{ "from": "api", "to": "stripe", "what": "charges a card when an invoice is paid",
+                    "behaviours": [{ "what": "a declined card marks the invoice unpaid", "tested": true,
+                                     "evidence": "tests/payments/decline.test.ts" },
+                                   { "what": "a Stripe timeout is retried once, then surfaced", "tested": false,
+                                     "evidence": "" }] }],
   "work_items": [{ "id": "TC-1", "priority": 1, "title": "An invoice's credits never exceed its total",
                    "feature": "credits", "kind": "unit", "must_assert": ["credits of $60 then $50 on a $100 invoice: the second is rejected"],
                    "where": "src/credits/apply.test.ts", "spec": "docs/credits.md",

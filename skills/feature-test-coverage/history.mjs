@@ -41,6 +41,8 @@ const runs = snaps.map((s, i) => {
   return { run: i + 1, at: s.generated_at, commit: String(s.commit || "").slice(0, 7),
     features: (s.features || []).length, covered: count("covered"), thin: count("thin"), missing: count("missing"),
     not_needed: count("not-needed"), items_owed: (s.work_items || []).length,
+    links_tested_pct: (() => { const b = (s.connections || []).flatMap((c) => c.behaviours || []);
+      return b.length ? Math.round(100 * b.filter((x) => x.tested).length / b.length) : ""; })(),
     features_with_gaps: new Set((s.matrix || []).filter((m) => m.status === "thin" || m.status === "missing").map((m) => m.feature)).size,
     ...Object.fromEntries(KINDS.map((k) => [`owed_${k}`, (s.work_items || []).filter((w) => w.kind === k).length])),
     ...Object.fromEntries(KINDS.map((k) => [`covered_${k}`, (s.matrix || []).filter((m) => m.kind === k && m.status === "covered").length])) };
@@ -82,6 +84,18 @@ if (prev) {
       items.push(item("closed", w));
 }
 
+// services.csv and connections.csv: the latest run's service map, with % of behaviours tested on each connection
+const services = (last.services || []).map((x) => ({ id: x.id, name: x.name, kind: x.kind || "internal" }));
+const sname = new Map(services.map((x) => [x.id, x.name]));
+const connections = (last.connections || []).map((c, i) => {
+  const b = c.behaviours || [], t = b.filter((x) => x.tested).length;
+  return { id: `${c.from}->${c.to}`, from: c.from, to: c.to, from_name: sname.get(c.from) || c.from,
+    to_name: sname.get(c.to) || c.to, what: c.what || "", behaviours: b.length, tested: t,
+    pct: b.length ? Math.round(100 * t / b.length) : "",
+    tested_list: b.filter((x) => x.tested).map((x) => `${x.what}${x.evidence ? ` (${x.evidence})` : ""}`).join("\n"),
+    untested_list: b.filter((x) => !x.tested).map((x) => x.what).join("\n") };
+});
+
 const out = path.join(dir, "dashboard");
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, "runs.csv"), csv(runs, Object.keys(runs[0])));
@@ -90,4 +104,9 @@ fs.writeFileSync(path.join(out, "matrix.csv"), csv(matrix,
 fs.writeFileSync(path.join(out, "items.csv"), csv(items,
   ["state", "id", "priority", "title", "feature", "feature_name", "kind", "gap", "size", "where", "why",
    "must_assert", "acceptance_criteria", "spec"]));
+if (services.length) {
+  fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind"]));
+  fs.writeFileSync(path.join(out, "connections.csv"), csv(connections,
+    ["id", "from", "to", "from_name", "to_name", "what", "behaviours", "tested", "pct", "tested_list", "untested_list"]));
+}
 console.log(`${snaps.length} run(s) → ${out}/runs.csv, matrix.csv, items.csv`);
