@@ -85,7 +85,9 @@ file system). A connection is one direction of traffic between two of them (`web
 For each connection, list the **behaviours that cross it** from the spec and the code (a request and its answer, an
 error or timeout, a retry, auth, a payload's shape), and for each one whether a test exercises it across that
 connection, with the test as evidence. A stub on one side tests the caller's handling, not the connection: count it
-only for the behaviour it actually checks. Keep it to the connections that matter; a dozen is typical, not fifty.
+only for the behaviour it actually checks. Keep it to the connections that matter; a dozen is typical, not fifty. Give each service a `layer`: `frontend` (what
+users touch: web or mobile UI, a CLI's front door), `backend` (the repo's own services and logic) or `external`
+(databases, files, queues and outside systems).
 
 ## 3. Rank the risk
 
@@ -194,8 +196,9 @@ its runner and command, and the unusual places you found) and **Not assessed**.
              { "feature": "credits", "kind": "component", "status": "thin",
                "evidence": [{ "file": "tests/api/credits.test.ts", "test": "applies a credit", "asserts": "201 only" }],
                "reason": "happy path only: no over-the-total case, no non-owner caller" }],
-  "services": [{ "id": "api", "name": "Billing API", "kind": "internal" },
-               { "id": "stripe", "name": "Stripe", "kind": "external" }],
+  "services": [{ "id": "web", "name": "Billing web app", "kind": "internal", "layer": "frontend" },
+               { "id": "api", "name": "Billing API", "kind": "internal", "layer": "backend" },
+               { "id": "stripe", "name": "Stripe", "kind": "external", "layer": "external" }],
   "connections": [{ "from": "api", "to": "stripe", "what": "charges a card when an invoice is paid",
                     "behaviours": [{ "what": "a declined card marks the invoice unpaid", "tested": true,
                                      "evidence": "tests/payments/decline.test.ts" },

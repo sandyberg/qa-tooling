@@ -122,7 +122,7 @@ if (prev) {
 }
 
 // services.csv and connections.csv: the latest run's service map, with % of behaviours tested on each connection
-const services = (last.services || []).map((x) => ({ id: x.id, name: x.name, kind: x.kind || "internal" }));
+const services = (last.services || []).map((x) => ({ id: x.id, name: x.name, kind: x.kind || "internal", layer: x.layer || "" }));
 const sname = new Map(services.map((x) => [x.id, x.name]));
 const connections = (last.connections || []).map((c, i) => {
   const b = c.behaviours || [], t = b.filter((x) => x.tested).length;
@@ -144,7 +144,7 @@ fs.writeFileSync(path.join(out, "items.csv"), csv(items,
 fs.writeFileSync(path.join(out, "batches.csv"), csv(batches.map((b) => ({ id: b.id, kind: b.kind, title: b.title,
   count: b.items.length, items: b.items.map((w) => w.id).join(" "), prompt: b.prompt })), ["id", "kind", "title", "count", "items", "prompt"]));
 if (services.length) {
-  fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind"]));
+  fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind", "layer"]));
   fs.writeFileSync(path.join(out, "connections.csv"), csv(connections,
     ["id", "from", "to", "from_name", "to_name", "what", "behaviours", "tested", "pct", "tested_list", "untested_list"]));
 }
