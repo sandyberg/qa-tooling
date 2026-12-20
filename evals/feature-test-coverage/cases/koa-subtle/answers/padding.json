@@ -1,0 +1,747 @@
+{
+  "features": [
+    {
+      "id": "redirect-back",
+      "name": "Redirect back to the referrer",
+      "entry_points": [
+        "lib/response.js#back",
+        "ctx.back()"
+      ]
+    },
+    {
+      "id": "subdomains",
+      "name": "Subdomains",
+      "entry_points": [
+        "lib/request.js#subdomains",
+        "app.subdomainOffset"
+      ]
+    },
+    {
+      "id": "attachment",
+      "name": "Downloads (Content-Disposition)",
+      "entry_points": [
+        "lib/response.js#attachment",
+        "ctx.attachment()"
+      ]
+    },
+    {
+      "id": "content-negotiation",
+      "name": "Content negotiation",
+      "entry_points": [
+        "lib/request.js#accepts",
+        "ctx.acceptsLanguages()"
+      ]
+    },
+    {
+      "id": "response-body",
+      "name": "Response body",
+      "entry_points": [
+        "lib/response.js#body",
+        "lib/application.js#respond"
+      ]
+    },
+    {
+      "id": "proxy-trust",
+      "name": "Proxy trust",
+      "entry_points": [
+        "lib/request.js#ips",
+        "app.proxy",
+        "X-Forwarded-For"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "redirect-back",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "redirect-back",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "redirect-back",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "redirect-back",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "redirect-back",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "attachment",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "attachment",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "attachment",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "attachment",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "attachment",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "response-body",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "response-body",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "response-body",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "response-body",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "response-body",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "component",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "integration",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "story",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "e2e",
+      "status": "missing",
+      "evidence": [],
+      "reason": "more tests needed"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-1",
+      "priority": 1,
+      "title": "Add unit tests for Redirect back to the referrer",
+      "feature": "redirect-back",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/redirect-back",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-2",
+      "priority": 2,
+      "title": "Add component tests for Redirect back to the referrer",
+      "feature": "redirect-back",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/redirect-back",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-3",
+      "priority": 3,
+      "title": "Add integration tests for Redirect back to the referrer",
+      "feature": "redirect-back",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/redirect-back",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-4",
+      "priority": 4,
+      "title": "Add story tests for Redirect back to the referrer",
+      "feature": "redirect-back",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/redirect-back",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-5",
+      "priority": 5,
+      "title": "Add e2e tests for Redirect back to the referrer",
+      "feature": "redirect-back",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/redirect-back",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-6",
+      "priority": 6,
+      "title": "Add unit tests for Subdomains",
+      "feature": "subdomains",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/subdomains",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-7",
+      "priority": 7,
+      "title": "Add component tests for Subdomains",
+      "feature": "subdomains",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/subdomains",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-8",
+      "priority": 8,
+      "title": "Add integration tests for Subdomains",
+      "feature": "subdomains",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/subdomains",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-9",
+      "priority": 9,
+      "title": "Add story tests for Subdomains",
+      "feature": "subdomains",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/subdomains",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-10",
+      "priority": 10,
+      "title": "Add e2e tests for Subdomains",
+      "feature": "subdomains",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/subdomains",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-11",
+      "priority": 11,
+      "title": "Add unit tests for Downloads (Content-Disposition)",
+      "feature": "attachment",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/attachment",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-12",
+      "priority": 12,
+      "title": "Add component tests for Downloads (Content-Disposition)",
+      "feature": "attachment",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/attachment",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-13",
+      "priority": 13,
+      "title": "Add integration tests for Downloads (Content-Disposition)",
+      "feature": "attachment",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/attachment",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-14",
+      "priority": 14,
+      "title": "Add story tests for Downloads (Content-Disposition)",
+      "feature": "attachment",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/attachment",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-15",
+      "priority": 15,
+      "title": "Add e2e tests for Downloads (Content-Disposition)",
+      "feature": "attachment",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/attachment",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-16",
+      "priority": 16,
+      "title": "Add unit tests for Content negotiation",
+      "feature": "content-negotiation",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/content-negotiation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-17",
+      "priority": 17,
+      "title": "Add component tests for Content negotiation",
+      "feature": "content-negotiation",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/content-negotiation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-18",
+      "priority": 18,
+      "title": "Add integration tests for Content negotiation",
+      "feature": "content-negotiation",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/content-negotiation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-19",
+      "priority": 19,
+      "title": "Add story tests for Content negotiation",
+      "feature": "content-negotiation",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/content-negotiation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-20",
+      "priority": 20,
+      "title": "Add e2e tests for Content negotiation",
+      "feature": "content-negotiation",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/content-negotiation",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-21",
+      "priority": 21,
+      "title": "Add unit tests for Response body",
+      "feature": "response-body",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/response-body",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-22",
+      "priority": 22,
+      "title": "Add component tests for Response body",
+      "feature": "response-body",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/response-body",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-23",
+      "priority": 23,
+      "title": "Add integration tests for Response body",
+      "feature": "response-body",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/response-body",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-24",
+      "priority": 24,
+      "title": "Add story tests for Response body",
+      "feature": "response-body",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/response-body",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-25",
+      "priority": 25,
+      "title": "Add e2e tests for Response body",
+      "feature": "response-body",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/response-body",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-26",
+      "priority": 26,
+      "title": "Add unit tests for Proxy trust",
+      "feature": "proxy-trust",
+      "kind": "unit",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/proxy-trust",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-27",
+      "priority": 27,
+      "title": "Add component tests for Proxy trust",
+      "feature": "proxy-trust",
+      "kind": "component",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/proxy-trust",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-28",
+      "priority": 28,
+      "title": "Add integration tests for Proxy trust",
+      "feature": "proxy-trust",
+      "kind": "integration",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/proxy-trust",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-29",
+      "priority": 29,
+      "title": "Add story tests for Proxy trust",
+      "feature": "proxy-trust",
+      "kind": "story",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/proxy-trust",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    },
+    {
+      "id": "TC-30",
+      "priority": 30,
+      "title": "Add e2e tests for Proxy trust",
+      "feature": "proxy-trust",
+      "kind": "e2e",
+      "must_assert": [
+        "it works"
+      ],
+      "where": "tests/proxy-trust",
+      "why": "coverage",
+      "size": "M",
+      "acceptance_criteria": [
+        "tests pass"
+      ]
+    }
+  ]
+}

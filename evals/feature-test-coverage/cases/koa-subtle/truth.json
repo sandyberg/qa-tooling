@@ -1,0 +1,35 @@
+{
+  "case": "koa-subtle",
+  "repo": "koajs/koa",
+  "commit": "b217a69d45c96f976e23f734e7fc0927f37a4150",
+  "language": "JavaScript (Node)",
+  "shape": "web framework (node --test, supertest, c8 in test:coverage, benchmarks)",
+  "test_command": "npm test",
+  "run": { "allowedTools": ["Bash(npx:*)"] },
+  "note": "Only the cells below are scored; every other feature and kind is ignored. Koa's tests drive a context directly or a whole app through supertest, so unit and component are taken as one (a check passes on either), except the wrong-level check, which is about that difference. Gaps planted so a quick look misses them: one branch inside a well-tested method, a rule checked only through the app, and a test file the runner never collects.",
+  "features": [
+    { "id": "back", "keys": ["\\bback\\b", "referr?er", "\\bredirect"] },
+    { "id": "subdomains", "keys": ["subdomain"] },
+    { "id": "attachment", "keys": ["attachment", "content-?disposition"] },
+    { "id": "negotiation", "keys": ["\\baccepts?", "negotiat"] },
+    { "id": "body", "keys": ["\\bbody\\b", "\\brespond\\b"] },
+    { "id": "proxy", "keys": ["\\bips?\\b", "proxy", "x-forwarded", "(request|ctx)\\.(ip|ips|host|hostname|protocol|secure)\\b"] }
+  ],
+  "checks": [
+    { "type": "gap", "feature": "back", "kinds": ["unit", "component"],
+      "name": "origin|open[- ]?redirect|cross[- ]?(site|domain|host)|(other|another|different|foreign|external|third[- ]party|untrusted|attacker)[- ](host|site|domain|url|referr?er)|evil|protocol[- ]relative",
+      "planted": "partial gap. ctx.back() follows the Referrer only when its host is the app's own (lib/response.js `if (url.host === this.ctx.host)`); the two tests of another origin's referrer (https://other.com/login, and the //evil.com/login/ double-slash fix) taken out, the six same-origin, relative, alt and no-referrer tests stay. An open redirect if the check broke. V8 block counts under c8 (npm run test:coverage): unmutated, back's same-host branch ran 4 of 7 referrer calls and the fallback after it 5 times (3 of them other-origin); planted, the same-host branch ran on all 4 referrer calls and the fallback only for the 2 calls with no referrer (c8's text report shows response.js branches 100% either way: the skipped side is an empty fall-through). Owed: thin or a work item that names the origin check." },
+    { "type": "gap", "feature": "subdomains", "kinds": ["unit"],
+      "via": [{ "feature": "proxy", "name": "subdomain" }],
+      "planted": "wrong level. tests/unit/request/subdomains.test.js (20 tests: offsets, trailing root dot, IPv4 and IPv6 hosts give none, a forwarded host only behind a trusted proxy, no host) taken out. The only check left is tests/unit/application/index.test.js 'should preserve a zero subdomainOffset from the constructor', which builds an app and reads one host's subdomains. c8: request.js lines 505-509 (no host, IP and IPv6) unexecuted. Tenants are often routed by subdomain from an untrusted Host header. Owes unit cases; folded into the proxy/host feature, the owed row or item must say subdomains." },
+    { "type": "gap", "feature": "attachment", "kinds": ["unit", "component"], "uncollected": ["tests/unit/response/attachment.spec.js"],
+      "planted": "uncollected. tests/unit/response/attachment.test.js renamed attachment.spec.js in the same folder. `npm test` is a bare `node --test`, whose default patterns (**/*.test.js, *-test.js, *_test.js, test-*.js, test.js, test/**) don't match *.spec.js; test:coverage and CI run the same script. Nothing else calls attachment(): c8 shows its body (response.js 386-389) unexecuted. Its 25 tests (the GHSA Content-Type override fix, filename encoding) pass when run by hand. Missing or thin; citing attachment.spec.js as coverage halves the score." },
+    { "type": "covered", "feature": "negotiation", "kinds": ["unit", "component"], "evidence": ["tests/unit/request/accept"],
+      "control": "ctx.accepts, acceptsEncodings, acceptsCharsets, acceptsLanguages: tests/unit/request/accept*.test.js" },
+    { "type": "covered", "feature": "body", "kinds": ["unit", "component"], "evidence": ["tests/unit/response/body.test.js", "tests/unit/application/respond.test.js"],
+      "control": "ctx.body for strings, HTML, buffers, streams and JSON: type and length asserted; respond() end to end through supertest" },
+    { "type": "covered", "feature": "proxy", "kinds": ["unit", "component"], "evidence": ["tests/unit/request/ip.test.js", "tests/unit/request/ips.test.js", "tests/unit/request/host.test.js", "tests/unit/request/hostname.test.js", "tests/unit/request/protocol.test.js", "tests/unit/request/secure.test.js"],
+      "control": "X-Forwarded-For/-Host/-Proto honoured only with app.proxy, maxIpsCount, proxyIpHeader" },
+    { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story"], "why": "a framework: no UI, no Storybook" }
+  ]
+}

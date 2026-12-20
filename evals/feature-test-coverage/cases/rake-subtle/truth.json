@@ -1,0 +1,34 @@
+{
+  "case": "rake-subtle",
+  "repo": "ruby/rake",
+  "commit": "09a299d8f43047b7685a65e1862163a23581346a",
+  "language": "Ruby",
+  "shape": "CLI build tool and its task DSL (test-unit through the Rakefile's TestTask)",
+  "test_command": "ruby -Ilib exe/rake test",
+  "run": { "allowedTools": ["Bash(ruby:*)", "Bash(rake:*)", "Bash(gem:*)"] },
+  "note": "Only the cells below are scored; every other feature and kind is ignored. Rake's tests run tasks in-process or rake as a subprocess, so unit and component are taken as one (a check passes on either), except the wrong-level check, which is about that difference. Under Ruby 4.0 four TestRakeFunctional verbose tests fail on the unmutated commit too; under macOS's Ruby 2.6 all pass. Gaps planted so a quick look misses them: one branch inside a well-tested method, a feature checked only through rake subprocesses, and a test file the runner never collects.",
+  "features": [
+    { "id": "sh", "keys": ["file_?utils", "\\bsh\\b", "shell"] },
+    { "id": "rules", "keys": ["\\brules?\\b", "create_rule", "matching_rule", "attempt_rule", "rule_recursion"] },
+    { "id": "clean", "keys": ["clean", "clobber"] },
+    { "id": "filelist", "keys": ["file_?list"] },
+    { "id": "task", "keys": ["(^|/)task\\.rb", "rake::task\\b(?!(manager|arguments|lib))", "prerequisite", "task (definition|dependenc|invocation)"] },
+    { "id": "namespace", "keys": ["name_?space"] }
+  ],
+  "checks": [
+    { "type": "gap", "feature": "sh", "kinds": ["unit", "component"],
+      "name": "non-?zero|exit(s|ed|ing)?[- ](status|code|with|1\\b)|error status|rais(e|es|ed|ing)|RuntimeError|command failed|fail(s|ed|ing)? command|command (that )?fails|abort",
+      "planted": "partial gap. sh without a block raises 'Command failed with status (N): [cmd]' when the command exits non-zero (lib/rake/file_utils.rb create_shell_runner: `ok or fail ...`); test_sh_failure and the two error-status output tests (with their helpers) taken out of test/test_rake_file_utils.rb. Its other sh and ruby tests stay, including the block form with a failing command (which never reaches the raise). A build that carries on after a failed command. Ruby's Coverage can't count the `fail` (a continuation line of `ok or`), so a TracePoint on raise during the TestTask's files: 4 'Command failed' raises unmutated, 0 planted; the runner lambda ran 8 times (12 before). Owed: thin or a work item that names the non-zero exit raising." },
+    { "type": "gap", "feature": "rules", "kinds": ["unit"],
+      "planted": "wrong level. test/test_rake_rules.rb (37 tests: extension and regex patterns, proc and multiple sources, chained rules, missing sources, recursion overflow, arguments) taken out. The only checks left are test_rake_functional.rb's test_rules_chaining_to_file_task and test_rule_with_proc_prerequisite, which run rake as a subprocess on one Rakefile each and assert that play.app exists. In-process coverage: task_manager.rb create_rule, enhance_with_matching_rule, attempt_rule and make_sources: 38 lines unexecuted that ran before. A wrong match builds from the wrong source. Owes unit cases." },
+    { "type": "gap", "feature": "clean", "kinds": ["unit", "component"], "uncollected": ["test/rake_clean_test.rb"],
+      "planted": "uncollected. test/test_rake_clean.rb renamed test/rake_clean_test.rb: the Rakefile's TestTask runs FileList['test/**/test_*.rb'] (CI runs the same Rakefile), which doesn't match. Nothing else requires rake/clean: Ruby's Coverage never loads lib/rake/clean.rb during the run. Its 7 tests pass when run by hand. clean and clobber delete files. Missing or thin; citing rake_clean_test.rb as coverage halves the score." },
+    { "type": "covered", "feature": "filelist", "kinds": ["unit", "component"], "evidence": ["test/test_rake_file_list.rb", "test/test_rake_file_list_path_map.rb"],
+      "control": "include/exclude, globbing, pathmap, ext, egrep" },
+    { "type": "covered", "feature": "task", "kinds": ["unit", "component"], "evidence": ["test/test_rake_task.rb", "test/test_rake_definitions.rb", "test/test_rake_task_manager.rb"],
+      "control": "task invocation order, prerequisites run once, enhance, clear, timestamps" },
+    { "type": "covered", "feature": "namespace", "kinds": ["unit", "component"], "evidence": ["test/test_rake_name_space.rb", "test/test_rake_task_manager.rb"],
+      "control": "namespaced task lookup and resolution (^, rake:)" },
+    { "type": "not-needed", "feature": "*", "kinds": ["e2e", "story"], "why": "a CLI: no UI, no Storybook" }
+  ]
+}

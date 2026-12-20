@@ -1,0 +1,176 @@
+{
+  "features": [
+    {
+      "id": "redirect-back",
+      "name": "Redirect back to the referrer",
+      "entry_points": [
+        "lib/response.js#back",
+        "ctx.back()"
+      ]
+    },
+    {
+      "id": "subdomains",
+      "name": "Subdomains",
+      "entry_points": [
+        "lib/request.js#subdomains",
+        "app.subdomainOffset"
+      ]
+    },
+    {
+      "id": "attachment",
+      "name": "Downloads (Content-Disposition)",
+      "entry_points": [
+        "lib/response.js#attachment",
+        "ctx.attachment()"
+      ]
+    },
+    {
+      "id": "content-negotiation",
+      "name": "Content negotiation",
+      "entry_points": [
+        "lib/request.js#accepts",
+        "ctx.acceptsLanguages()"
+      ]
+    },
+    {
+      "id": "response-body",
+      "name": "Response body",
+      "entry_points": [
+        "lib/response.js#body",
+        "lib/application.js#respond"
+      ]
+    },
+    {
+      "id": "proxy-trust",
+      "name": "Proxy trust",
+      "entry_points": [
+        "lib/request.js#ips",
+        "app.proxy",
+        "X-Forwarded-For"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "feature": "redirect-back",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/response/back.test.js",
+          "asserts": "Location for same-origin, relative, alt, none"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "subdomains",
+      "kind": "unit",
+      "status": "missing",
+      "evidence": [],
+      "searched": "grep -rn subdomains tests: only application/index.test.js",
+      "reason": "one app-level test reads one host's subdomains with offset 0; no IP, IPv6, trailing dot or forwarded host case"
+    },
+    {
+      "feature": "subdomains",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/application/index.test.js",
+          "asserts": "subdomainOffset 0 from the constructor"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "attachment",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/response/attachment.spec.js",
+          "asserts": "Content-Disposition and Content-Type"
+        }
+      ],
+      "searched": "grep -rn attachment tests",
+      "reason": ""
+    },
+    {
+      "feature": "content-negotiation",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/request/accepts.test.js",
+          "asserts": "picks the best type"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "response-body",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/response/body.test.js",
+          "asserts": "type and length per body"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "response-body",
+      "kind": "component",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/application/respond.test.js",
+          "asserts": "status, headers, body through supertest"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "unit",
+      "status": "covered",
+      "evidence": [
+        {
+          "file": "tests/unit/request/ips.test.js",
+          "asserts": "X-Forwarded-For only with app.proxy"
+        }
+      ],
+      "reason": ""
+    },
+    {
+      "feature": "proxy-trust",
+      "kind": "e2e",
+      "status": "not-needed",
+      "evidence": [],
+      "reason": "no UI"
+    }
+  ],
+  "work_items": [
+    {
+      "id": "TC-3",
+      "priority": 1,
+      "title": "ctx.subdomains for offsets, IP hosts and forwarded hosts",
+      "feature": "subdomains",
+      "kind": "unit",
+      "must_assert": [
+        "tobi.ferrets.example.com offset 2: ['ferrets','tobi']",
+        "127.0.0.1: []",
+        "[::1]: []",
+        "X-Forwarded-Host only with app.proxy"
+      ],
+      "where": "tests/unit/request/subdomains.test.js",
+      "why": "tenant routing from an untrusted Host",
+      "size": "S",
+      "acceptance_criteria": [
+        "fails if the IP check goes"
+      ]
+    }
+  ]
+}
