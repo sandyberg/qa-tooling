@@ -174,7 +174,7 @@ its runner and command, and the unusual places you found) and **Not assessed**.
 
 ```json
 {
-  "repo": "billing", "commit": "<sha>",
+  "repo": "billing", "commit": "<sha>", "generated_at": "<ISO time now, from a clock>",
   "stacks": [{ "path": ".", "language": "TypeScript", "runner": "vitest", "command": "npm test" }],
   "kinds": ["unit", "component", "integration", "story", "e2e"],
   "features": [{ "id": "credits", "name": "Invoice credits", "entry_points": ["src/credits/apply.ts", "POST /invoices/:id/credits"],
@@ -195,6 +195,11 @@ its runner and command, and the unusual places you found) and **Not assessed**.
 
 One matrix row per feature and kind (`story` is `not-needed` when the repo has no story tool). `status` is one of
 `covered`, `thin`, `missing`, `not-needed`; `kind` one of the five kinds.
+
+**History**: if the user keeps a coverage history folder (they name it, or `test-coverage/history/` exists), also
+run `node <this skill's folder>/history.mjs <that folder's parent> --add test-coverage.json`. It files this run as a
+dated snapshot and rebuilds `dashboard/runs.csv`, `matrix.csv` and `items.csv`: progress across runs, the matrix with
+what changed since the last run, and work items open or closed since then. Don't invent a history the user didn't ask for.
 
 **Tracker tickets**: never create them yourself. Offer to. If the user asks, show the list you'd create (title,
 priority, labels) and check for existing tickets with the same title first; create only after they confirm, with the
