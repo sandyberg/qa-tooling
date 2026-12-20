@@ -157,6 +157,26 @@ const setup = (last.setup || []).map((x) => {
       lines(x.unblocks).length ? `This unblocks work items ${lines(x.unblocks).join(", ")} in test-coverage.json; don't write those yet.` : "",
     ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n") };
 });
+// plan.csv: the whole job in order. Batches go by their most important item (priority already ranks risk, then
+// cost); a kind's setup goes just before its first batch. Each step says why it comes now and carries its prompt.
+const firstPri = (b) => Math.min(...b.items.map((w) => w.priority));
+const plan = [];
+const setupDone = new Set();
+for (const b of [...batches].sort((x, y) => firstPri(x) - firstPri(y))) {
+  const kind = b.kind === "story" ? "component" : b.kind;
+  const su = setup.find((x) => x.kind === kind);
+  if (su && !setupDone.has(kind)) {
+    setupDone.add(kind);
+    plan.push({ type: "setup", kind, title: `Set up ${su.tool}`, count: 0, items: su.unblocks,
+      why_now: `Nothing runs ${kind} tests yet. ${su.why}`.trim(), prompt: su.prompt });
+  }
+  const top = b.items.reduce((a, w) => (w.priority < a.priority ? w : a));
+  plan.push({ type: "batch", kind: b.kind, title: `${b.items.length} ${b.kind} test${b.items.length > 1 ? "s" : ""}: ${b.title}`,
+    count: b.items.length, items: b.items.map((w) => w.id).join(" "),
+    why_now: `Has #${top.priority}${top.priority === 1 ? " (the top priority)" : ""}: ${top.title}.${top.why ? ` Why: ${top.why}` : ""}`, prompt: b.prompt });
+}
+plan.forEach((p, i) => { p.step = i + 1; });
+fs.writeFileSync(path.join(out, "plan.csv"), csv(plan, ["step", "type", "kind", "title", "count", "items", "why_now", "prompt"]));
 fs.writeFileSync(path.join(out, "setup.csv"), csv(setup, ["kind", "tool", "why", "first_steps", "unblocks", "prompt"]));
 if (services.length) {
   fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind", "layer"]));

@@ -194,7 +194,10 @@ report; keep `story` cells only where the repo uses Storybook.
 Write two files (or the paths the user names):
 
 **`TEST-COVERAGE.md`**: one sentence first (features found, cells covered / thin / missing, items owed, the most
-serious gap). Then the **feature list** with entry points and risk; the **matrix** (features down, kinds across: ✅
+serious gap). Then **Do next**: the whole job in order, a numbered list of steps a person can take one at a time. Any
+tooling to set up comes just before the first items that need it; then batches of items (one kind, up to about six,
+a feature's items together) in the order of their most important item; each step with one line on why it comes now
+(the risk it closes, or what it unblocks). Then the **feature list** with entry points and risk; the **matrix** (features down, kinds across: ✅
 covered, ⚠️ thin, ❌ missing, — not needed), each cell linked to its evidence or reason below it; the **owed work items
 in priority order**; then **Mismatches**, **Questions** (where the spec is silent), **Where tests live** (each stack,
 its runner and command, and the unusual places you found) and **Not assessed**.
