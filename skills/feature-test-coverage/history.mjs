@@ -41,6 +41,7 @@ const runs = snaps.map((s, i) => {
   return { run: i + 1, at: s.generated_at, commit: String(s.commit || "").slice(0, 7),
     features: (s.features || []).length, covered: count("covered"), thin: count("thin"), missing: count("missing"),
     not_needed: count("not-needed"), items_owed: (s.work_items || []).length,
+    features_with_gaps: new Set((s.matrix || []).filter((m) => m.status === "thin" || m.status === "missing").map((m) => m.feature)).size,
     ...Object.fromEntries(KINDS.map((k) => [`owed_${k}`, (s.work_items || []).filter((w) => w.kind === k).length])),
     ...Object.fromEntries(KINDS.map((k) => [`covered_${k}`, (s.matrix || []).filter((m) => m.kind === k && m.status === "covered").length])) };
 });
