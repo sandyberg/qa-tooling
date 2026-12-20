@@ -76,7 +76,30 @@ const item = (state, w) => ({ state, id: w.id, priority: w.priority, title: w.ti
   feature_name: fname.get(w.feature) || w.feature, kind: w.kind, gap: status.get(`${w.feature}|${w.kind}`) || "",
   size: w.size, where: w.where, why: w.why, must_assert: list(w.must_assert),
   acceptance_criteria: list(w.acceptance_criteria), spec: list(w.spec) });
-const items = (last.work_items || []).map((w) => item("open", w));
+// A ready-to-paste Claude Code prompt per work item, naming the qa-tools skill for its kind of test.
+const SKILL = { unit: "unit-tests", component: "component-tests", integration: "integration-tests",
+  story: "component-tests", e2e: "e2e-tests" };
+const promptFor = (w) => {
+  const lines = (v) => (Array.isArray(v) ? v : v ? [v] : []).map((x) => `- ${x}`).join("\n");
+  return [
+    `In the ${last.repo || "this"} repo, write the ${w.kind} test for work item ${w.id}: ${w.title}.`,
+    `Use the qa-tools:${SKILL[w.kind] || "unit-tests"} skill${w.kind === "story" ? " (a Storybook story test)" : ""}.`,
+    ``,
+    `Feature: ${fname.get(w.feature) || w.feature}`,
+    `Where it goes: ${w.where || "follow this repo's conventions"}`,
+    `Why: ${w.why || ""}`,
+    ``,
+    `It must check:`, lines(w.must_assert),
+    ``,
+    `Take expected values from ${(Array.isArray(w.spec) ? w.spec.join("; ") : w.spec) || "the docs or the ticket"}, never from the code under test.`,
+    ``,
+    `Done when:`, lines(w.acceptance_criteria),
+    ``,
+    `Run it, then do the break-it check: break the line it protects, see the test fail, restore it, and show me the table.`,
+    `Don't change product code. If the test finds a bug, leave it failing and tell me.`,
+  ].join("\n");
+};
+const items = (last.work_items || []).map((w) => ({ ...item("open", w), prompt: promptFor(w) }));
 if (prev) {
   const now = new Set((last.work_items || []).map((w) => `${w.feature}|${w.kind}|${w.title}`));
   for (const w of prev.work_items || [])
@@ -103,7 +126,7 @@ fs.writeFileSync(path.join(out, "matrix.csv"), csv(matrix,
   ["feature", "name", "risk", ...KINDS, "changed", ...KINDS.map((k) => `${k}_reason`)]));
 fs.writeFileSync(path.join(out, "items.csv"), csv(items,
   ["state", "id", "priority", "title", "feature", "feature_name", "kind", "gap", "size", "where", "why",
-   "must_assert", "acceptance_criteria", "spec"]));
+   "must_assert", "acceptance_criteria", "spec", "prompt"]));
 if (services.length) {
   fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind"]));
   fs.writeFileSync(path.join(out, "connections.csv"), csv(connections,
