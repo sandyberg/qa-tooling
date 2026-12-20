@@ -24,11 +24,11 @@ if (addAt >= 0) {
   console.log(`added history/${name}`);
 }
 
+const KINDS = ["unit", "component", "integration", "story", "e2e"];
 const snaps = fs.readdirSync(histDir).filter((f) => f.endsWith(".json")).sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(histDir, f), "utf8")));
 if (!snaps.length) { console.error(`no snapshots in ${histDir}`); process.exit(1); }
 
-const KINDS = ["unit", "component", "integration", "story", "e2e"];
 const csv = (rows, cols) => [cols.join(","), ...rows.map((r) => cols.map((c) => {
   const v = r[c] ?? ""; const s = String(v);
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -40,7 +40,9 @@ const runs = snaps.map((s, i) => {
   const count = (st) => (s.matrix || []).filter((m) => m.status === st).length;
   return { run: i + 1, at: s.generated_at, commit: String(s.commit || "").slice(0, 7),
     features: (s.features || []).length, covered: count("covered"), thin: count("thin"), missing: count("missing"),
-    not_needed: count("not-needed"), items_owed: (s.work_items || []).length };
+    not_needed: count("not-needed"), items_owed: (s.work_items || []).length,
+    ...Object.fromEntries(KINDS.map((k) => [`owed_${k}`, (s.work_items || []).filter((w) => w.kind === k).length])),
+    ...Object.fromEntries(KINDS.map((k) => [`covered_${k}`, (s.matrix || []).filter((m) => m.kind === k && m.status === "covered").length])) };
 });
 
 // matrix.csv (latest, wide), with the change from the run before
@@ -64,14 +66,19 @@ const matrix = feats.map((f) => {
 });
 
 // items.csv: owed now, plus closed since the run before (in the previous list, not in this one)
-const items = (last.work_items || []).map((w) => ({ state: "open", id: w.id, priority: w.priority, title: w.title,
-  feature: w.feature, kind: w.kind, size: w.size, where: w.where, why: w.why }));
+const fname = new Map((last.features || []).map((f) => [f.id, f.name]));
+const status = new Map((last.matrix || []).map((m) => [cellKey(m), m.status]));
+const list = (v) => (Array.isArray(v) ? v : v ? [v] : []).join("\n");
+const item = (state, w) => ({ state, id: w.id, priority: w.priority, title: w.title, feature: w.feature,
+  feature_name: fname.get(w.feature) || w.feature, kind: w.kind, gap: status.get(`${w.feature}|${w.kind}`) || "",
+  size: w.size, where: w.where, why: w.why, must_assert: list(w.must_assert),
+  acceptance_criteria: list(w.acceptance_criteria), spec: list(w.spec) });
+const items = (last.work_items || []).map((w) => item("open", w));
 if (prev) {
   const now = new Set((last.work_items || []).map((w) => `${w.feature}|${w.kind}|${w.title}`));
   for (const w of prev.work_items || [])
     if (!now.has(`${w.feature}|${w.kind}|${w.title}`))
-      items.push({ state: "closed", id: w.id, priority: w.priority, title: w.title, feature: w.feature,
-        kind: w.kind, size: w.size, where: w.where, why: w.why });
+      items.push(item("closed", w));
 }
 
 const out = path.join(dir, "dashboard");
@@ -80,5 +87,6 @@ fs.writeFileSync(path.join(out, "runs.csv"), csv(runs, Object.keys(runs[0])));
 fs.writeFileSync(path.join(out, "matrix.csv"), csv(matrix,
   ["feature", "name", "risk", ...KINDS, "changed", ...KINDS.map((k) => `${k}_reason`)]));
 fs.writeFileSync(path.join(out, "items.csv"), csv(items,
-  ["state", "id", "priority", "title", "feature", "kind", "size", "where", "why"]));
+  ["state", "id", "priority", "title", "feature", "feature_name", "kind", "gap", "size", "where", "why",
+   "must_assert", "acceptance_criteria", "spec"]));
 console.log(`${snaps.length} run(s) → ${out}/runs.csv, matrix.csv, items.csv`);
