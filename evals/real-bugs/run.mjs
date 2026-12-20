@@ -86,7 +86,7 @@ async function worker() {
     const r = { plugin: PLUGIN_REV, case: c.id, skill: c.skill, mode, model: model || "default", arm, run: i, usage: guard.usage, ...g, ...a, usedSkill: a.skills.some((s) => s.endsWith(c.skill)), dir };
     results.push(r);
     fs.appendFileSync(path.join(out, "results.jsonl"), JSON.stringify(r) + "\n");
-    console.log(`${r.caught ? "CAUGHT" : r.detected ? "detect" : "missed"}  ${c.id.padEnd(34)} ${arm.padEnd(7)} #${i}  wrote:${+g.wrote} untouched:${+g.sourceUntouched} failsOnBug:${+g.failsOnBug} passesOnFix:${+g.passesOnFix} falseAlarms:${g.falseAlarms.length} stable:${+g.stable} breakIt:${+a.breakIt}  skill:${a.skills.join(",") || "-"}  $${a.costUsd.toFixed(2)}`);
+    console.log(`${r.caught ? "CAUGHT" : r.detected ? "detect" : "missed"}  ${c.id.padEnd(34)} ${arm.padEnd(7)} #${i}  wrote:${+g.wrote} untouched:${+g.sourceUntouched} failsOnBug:${+g.failsOnBug} passesOnFix:${+g.passesOnFix} found:${+g.found} falseAlarms:${g.falseAlarms.length} stable:${+g.stable} breakIt:${+a.breakIt}  skill:${a.skills.join(",") || "-"}  $${a.costUsd.toFixed(2)}`);
   }
 }
 await Promise.all(Array.from({ length: jobs }, worker));
@@ -100,5 +100,5 @@ for (const id of by("case")) {
 }
 for (const a of arms) {
   const rs = results.filter((r) => r.arm === a);
-  console.log(`${a}: caught ${rs.filter((r) => r.caught).length}/${rs.length}, detected ${rs.filter((r) => r.detected).length}/${rs.length}, false alarms in ${rs.filter((r) => r.falseAlarms.length).length}, used the skill ${rs.filter((r) => r.usedSkill).length}/${rs.length}, proved its tests can fail (break-it check) in ${rs.filter((r) => r.breakIt).length}/${rs.length}, mean score ${(rs.reduce((s, r) => s + r.score, 0) / rs.length).toFixed(2)}, $${rs.reduce((s, r) => s + r.costUsd, 0).toFixed(2)} API-equivalent (a claude.ai login uses plan usage, not money)`);
+  console.log(`${a}: caught ${rs.filter((r) => r.caught).length}/${rs.length}, found ${rs.filter((r) => r.found).length}/${rs.length} (caught, or parked as expected-to-fail), detected ${rs.filter((r) => r.detected).length}/${rs.length}, false alarms in ${rs.filter((r) => r.falseAlarms.length).length}, used the skill ${rs.filter((r) => r.usedSkill).length}/${rs.length}, proved its tests can fail (break-it check) in ${rs.filter((r) => r.breakIt).length}/${rs.length}, mean score ${(rs.reduce((s, r) => s + r.score, 0) / rs.length).toFixed(2)}, $${rs.reduce((s, r) => s + r.costUsd, 0).toFixed(2)} API-equivalent (a claude.ai login uses plan usage, not money)`);
 }

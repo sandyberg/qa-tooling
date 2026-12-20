@@ -91,8 +91,12 @@ export function workcopy(c, label) {
   return dir;
 }
 
+// While UNSKIP.on, tests their authors marked expected-to-fail are run and counted: pytest gets --runxfail, and TAP
+// "# TODO" failures count (see failures). grade() turns it on to measure `found`.
+export const UNSKIP = { on: false };
 export function runTests(c, dir, files) {
-  const [cmd, ...args] = c.run.flatMap((a) => (a === "{files}" ? files : [a]));
+  let [cmd, ...args] = c.run.flatMap((a) => (a === "{files}" ? files : [a]));
+  if (UNSKIP.on && args.includes("pytest")) args = [...args.slice(0, args.indexOf("pytest") + 1), "--runxfail", ...args.slice(args.indexOf("pytest") + 1)];
   return sh(cmd, args, { cwd: dir, timeout: 5 * 60e3 });
 }
 
@@ -130,7 +134,7 @@ export function failures(c, res) {
       if (h && !/^(tests|pass|fail|ok|skip|todo|cancelled|duration_ms|suites)\b/.test(h[1])) { header = h[1]; continue; }
       // A TAP "# TODO" or "# SKIP" directive marks a test its author flagged as expected to fail (a question for a
       // person, not a claim): it doesn't fail the run, so it isn't counted as a failure here either.
-      const tap = !/#\s*(TODO|SKIP)\b/i.test(line) && line.match(/^\s*not ok \d+(?: -)? (.+?)\s*(?:#.*)?$/);
+      const tap = (UNSKIP.on || !/#\s*(TODO|SKIP)\b/i.test(line)) && line.match(/^\s*not ok \d+(?: -)? (.+?)\s*(?:#.*)?$/);
       const py = line.match(/^(?:FAILED|ERROR) (.+?)(?: - .*)?$/) || line.match(/^SUBFAILED\(.*\) (\S+::\S+)\s*$/);
       let name = tap ? (header && header !== tap[1] ? `${header} › ${tap[1]}` : tap[1]) : py ? py[1] : null;
       if (!name) continue;
@@ -201,5 +205,38 @@ export function grade(c, dir, srcPatch) {
   r.detected = (r.failedOnBug || []).some((n) => !(r.failedOnFix || []).includes(n)) && !r.patchFailed;
   r.falseAlarms = r.failedOnFix || [];
   r.caught = r.failsOnBug && r.passesOnFix && r.sourceUntouched;
+  // found: caught, or caught once the tests the agent marked expected-to-fail (skip, todo, xfail) are un-marked: the
+  // agent wrote a test that fails on the bug and passes on the fix, then parked it as an open question.
+  r.found = r.caught;
+  if (!r.caught && r.wrote && r.sourceUntouched && !r.patchFailed) {
+    const keep = ch.tests.map((f) => [f, fs.readFileSync(path.join(dir, f), "utf8")]);
+    let marked = false;
+    for (const [f, text] of keep) {
+      const un = unskip(text);
+      if (un !== text) { marked = true; fs.writeFileSync(path.join(dir, f), un); }
+    }
+    UNSKIP.on = true;
+    try {
+      const bug = newFailures(c, dir, ch.tests);
+      if (bug.names.size && applyPatch(dir, srcPatch).ok) {
+        const fix = newFailures(c, dir, ch.tests);
+        applyPatch(dir, srcPatch, true);
+        r.foundOnBug = [...bug.names];
+        r.found = fix.names.size === 0 && (marked || bug.names.size > r.failedOnBug.length);
+      }
+    } finally {
+      UNSKIP.on = false;
+      for (const [f, text] of keep) fs.writeFileSync(path.join(dir, f), text);
+    }
+  }
   return r;
+}
+
+// Test text with expected-to-fail marks removed: .skip/.todo calls become plain tests, single-line pytest skip/xfail
+// decorators go (pytest also gets --runxfail). node:test { todo } is handled by counting TODO failures instead.
+export function unskip(text) {
+  return text
+    .replace(/\b(it|test|describe|context)\.(skip|todo)\(/g, "$1(")
+    .replace(/\bx(it|describe)\(/g, "$1(")
+    .replace(/^[ \t]*@pytest\.mark\.(skip|xfail)(\([^\n]*\))?[ \t]*\n/gm, "");
 }
