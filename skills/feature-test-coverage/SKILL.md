@@ -171,6 +171,24 @@ the goal: don't owe tests for getters, constants, framework code or kinds the fe
 level; within a level, cheaper items first. Group behaviours of one feature and kind into one item; merge XS items that
 go in the same file. Keep thin-cell items as edits to the existing test, not a second test beside it.
 
+**Tooling to set up first.** When work items need a kind of test the repo has no runner or setup for (an L item:
+no end-to-end tool, no component renderer, nothing that starts a real database), add one `setup` entry for that kind
+before its items. **Use what the repo already has** (a runner in its lockfile or config, even if unused) and recommend
+only when there is none, matched to the stack:
+
+| Kind | Recommend when the repo has nothing |
+|---|---|
+| end-to-end, web UI | Playwright (TypeScript), started against the app's own dev or preview server |
+| end-to-end, CLI or desktop | the repo's test runner driving the real binary in a temp folder; Playwright for Electron |
+| component, UI | the unit runner (Vitest or Jest) with Testing Library; Storybook interaction tests only if Storybook is already set up |
+| component, API endpoint | the unit runner with the framework's in-process client (supertest, FastAPI TestClient, httptest, MockMvc) |
+| integration, database or queue | Testcontainers (or the repo's docker compose) for the real dependency |
+| unit | the language's standard runner (Vitest, pytest, go test, JUnit, RSpec, xUnit) |
+
+Each entry: `kind`, `tool`, `why` (what's missing and what it unblocks), `first_steps` (install, config file, one
+smoke test, the command, the CI line) and `unblocks` (the work item ids). Story tests count as component tests in the
+report; keep `story` cells only where the repo uses Storybook.
+
 ## 6. Output
 
 Write two files (or the paths the user names):
@@ -204,6 +222,10 @@ its runner and command, and the unusual places you found) and **Not assessed**.
                                      "evidence": "tests/payments/decline.test.ts" },
                                    { "what": "a Stripe timeout is retried once, then surfaced", "tested": false,
                                      "evidence": "" }] }],
+  "setup": [{ "kind": "e2e", "tool": "Playwright (TypeScript)", "why": "no end-to-end runner; 3 items need a real browser",
+              "first_steps": ["npm i -D @playwright/test && npx playwright install chromium", "playwright.config.ts with webServer: npm run dev",
+                              "e2e/smoke.spec.ts: the home page loads", "npx playwright test", "CI: run on pull requests"],
+              "unblocks": ["TC-4", "TC-7", "TC-9"] }],
   "work_items": [{ "id": "TC-1", "priority": 1, "title": "An invoice's credits never exceed its total",
                    "feature": "credits", "kind": "unit", "must_assert": ["credits of $60 then $50 on a $100 invoice: the second is rejected"],
                    "where": "src/credits/apply.test.ts", "spec": "docs/credits.md",

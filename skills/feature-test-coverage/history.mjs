@@ -143,6 +143,20 @@ fs.writeFileSync(path.join(out, "items.csv"), csv(items,
    "must_assert", "acceptance_criteria", "spec"]));
 fs.writeFileSync(path.join(out, "batches.csv"), csv(batches.map((b) => ({ id: b.id, kind: b.kind, title: b.title,
   count: b.items.length, items: b.items.map((w) => w.id).join(" "), prompt: b.prompt })), ["id", "kind", "title", "count", "items", "prompt"]));
+// setup.csv: tooling to set up before a kind's work items, with a prompt to do it
+const setup = (last.setup || []).map((x) => {
+  const lines = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+  const kind = x.kind === "story" ? "component" : x.kind;
+  return { kind, tool: x.tool, why: x.why || "", first_steps: lines(x.first_steps).join("\n"), unblocks: lines(x.unblocks).join(" "),
+    prompt: [
+      `In the ${last.repo || "this"} repo, set up ${x.tool} for ${kind} tests. ${x.why || ""}`.trim(),
+      `Use the qa-tools:${SKILL[kind] || "unit-tests"} skill and follow this repo's conventions (package manager, folders, CI).`,
+      ``, `Steps:`, ...lines(x.first_steps).map((st) => `- ${st}`), ``,
+      `Finish with one smoke test that passes, the command to run it, and the CI change. Don't change product code.`,
+      lines(x.unblocks).length ? `This unblocks work items ${lines(x.unblocks).join(", ")} in test-coverage.json; don't write those yet.` : "",
+    ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n") };
+});
+fs.writeFileSync(path.join(out, "setup.csv"), csv(setup, ["kind", "tool", "why", "first_steps", "unblocks", "prompt"]));
 if (services.length) {
   fs.writeFileSync(path.join(out, "services.csv"), csv(services, ["id", "name", "kind", "layer"]));
   fs.writeFileSync(path.join(out, "connections.csv"), csv(connections,
