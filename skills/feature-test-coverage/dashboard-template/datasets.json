@@ -1,0 +1,9 @@
+{
+  "runs": { "file": "runs.csv", "title": "Coverage runs", "description": "One row per run of the feature-test-coverage skill on {{REPO}}: tests owed and features covered, by kind of test." },
+  "items": { "file": "items.csv", "title": "Tests owed", "description": "Latest run: each test owed with what it must check, where it goes and why, plus tests closed since the run before." },
+  "batches": { "file": "batches.csv", "title": "Claude Code prompts", "description": "Latest run: the tests owed grouped into batches of up to 6 by type and feature, with one ready-to-paste prompt per batch." },
+  "plan": { "file": "plan.csv", "title": "Recommended order", "description": "Latest run: the whole job in order, setup first where tooling is missing, then batches by their most important test, each with why it comes now and its prompt." },
+  "setup": { "file": "setup.csv", "title": "Tooling to set up first", "description": "Latest run: test tooling the repo lacks for a kind of test, the recommended tool, first steps and a setup prompt. Empty when nothing is missing." },
+  "services": { "file": "services.csv", "title": "Services", "description": "Latest check: each part of {{REPO}} and each outside system it talks to, with its layer." },
+  "connections": { "file": "connections.csv", "title": "Connections", "description": "Latest check: each connection between services, the behaviours that cross it, and which a test checks." }
+}

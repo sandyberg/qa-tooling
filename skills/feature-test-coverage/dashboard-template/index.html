@@ -1,0 +1,626 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .tc { font-family: var(--font-anthropic-sans); color: var(--color-fg); display: grid; gap: var(--cds-gap-lg); }
+  .tc h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .tc h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .tc h4 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+  .tc p { margin: 0; }
+  .tc-what { margin-top: var(--cds-gap-xs) !important; color: var(--color-fg-muted); max-width: 95ch; }
+  .tc-muted { color: var(--color-fg-muted); }
+  .tc-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); }
+  .tc-good { color: var(--color-ok); } .tc-warn { color: var(--color-warn); } .tc-bad { color: var(--color-bad); } .tc-flat { color: var(--color-fg-muted); }
+  .tc-err { color: var(--color-bad); }
+
+  .tc-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+  .tc-tab { font: inherit; font-size: var(--cds-font-size-body); background: none; border: 0; border-bottom: 2px solid transparent; color: var(--color-fg-muted); padding: var(--cds-pad-sm) var(--cds-pad-md); cursor: pointer; margin-bottom: -1px; }
+  .tc-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .tc-tab:focus-visible, .tc-box:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .tc-panel { display: grid; gap: var(--cds-gap-lg); }
+
+  .tc-overview { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
+  .tc-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .tc-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .tc-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tc-wide { grid-column: span 2; }
+  @media (max-width: 700px) { .tc-wide { grid-column: auto; } }
+
+  .tc-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); scroll-margin-top: var(--cds-gap-md); }
+  .tc-box { font: inherit; color: inherit; text-align: left; cursor: pointer; display: grid; gap: var(--cds-gap-xs); align-content: start;
+    background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); }
+  .tc-box:hover { border-color: var(--color-fg-muted); }
+  .tc-box[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+  .tc-box-name { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .tc-box-count { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .tc-box-zero .tc-box-count { color: var(--color-fg-muted); }
+
+  .tc-detail { display: grid; gap: var(--cds-gap-md); }
+  .tc-test { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); font-size: var(--cds-font-size-body); line-height: 1.5; }
+  .tc-test-head { display: flex; gap: var(--cds-gap-md); align-items: baseline; }
+  .tc-test-pri { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .tc-test-title { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); line-height: 1.3; }
+  .tc-test-tags { margin-top: var(--cds-gap-xs) !important; color: var(--color-fg-muted); }
+  .tc-test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 0 var(--cds-gap-xl); }
+  .tc-test ul { margin: 0; padding-left: 1.2em; }
+  .tc-test li { margin: 3px 0; }
+  .tc-code { font-family: ui-monospace, monospace; font-size: .95em; word-break: break-word; }
+  .tc-none { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+
+  .tc-prompt { margin-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-gap-sm); }
+  .tc-prompt-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-md); flex-wrap: wrap; }
+  .tc-prompt pre { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); line-height: 1.5;
+    background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin: var(--cds-gap-xs) 0 0; max-height: 320px; overflow: auto; }
+  .tc-copy { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 4px 12px; cursor: pointer; }
+  .tc-copy:hover { border-color: var(--color-fg-muted); } .tc-copy:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .tc-batches { display: grid; gap: var(--cds-gap-sm); }
+  .tc-batch { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); }
+  .tc-batch-title { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .tc-batch-text summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-top: var(--cds-gap-xs); }
+  .tc-batch pre { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); line-height: 1.5;
+    background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin: var(--cds-gap-xs) 0 0; }
+  .tc-row { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .tc-row > summary { cursor: pointer; list-style: none; padding: var(--cds-pad-sm) var(--cds-pad-md); display: grid; grid-template-columns: 2.5em 1fr auto; gap: var(--cds-gap-sm); align-items: baseline; font-size: var(--cds-font-size-body); }
+  .tc-row > summary::-webkit-details-marker { display: none; }
+  .tc-row > summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .tc-row[open] > summary { border-bottom: 1px solid var(--color-border-line); }
+  .tc-row-pri { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .tc-row-tags { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); text-align: right; }
+  @media (max-width: 800px) { .tc-row > summary { grid-template-columns: 2.5em 1fr; } .tc-row-tags { grid-column: 2; text-align: left; } }
+  .tc-row-body { padding: 0 var(--cds-pad-md) var(--cds-pad-md); font-size: var(--cds-font-size-body); line-height: 1.5; }
+  .tc-row-body ul { margin: 0; padding-left: 1.2em; } .tc-row-body li { margin: 3px 0; }
+  .tc-how { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .tc-how > summary { cursor: pointer; padding: var(--cds-pad-sm) var(--cds-pad-lg); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .tc-how > summary:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .tc-how > div { padding: 0 var(--cds-pad-lg) var(--cds-pad-md); font-size: var(--cds-font-size-body); line-height: 1.55; max-width: 95ch; }
+  .tc-how ol, .tc-how ul { margin: var(--cds-gap-xs) 0; padding-left: 1.3em; } .tc-how li { margin: 4px 0; }
+  .tc-how h4 { margin: var(--cds-gap-md) 0 var(--cds-gap-xs); }
+  .tc-setup { border-color: var(--color-warn); }
+  .tc-setup ul { margin: var(--cds-gap-xs) 0; padding-left: 1.2em; }
+  .tc-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); }
+  .tc-checks li { display: grid; grid-template-columns: 1.4em 1fr; column-gap: var(--cds-gap-xs); }
+  .tc-mark { font-weight: var(--cds-font-weight-medium); }
+  .tc-ev { grid-column: 2; font-family: ui-monospace, monospace; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); word-break: break-word; }
+  .tc-plan { display: grid; gap: var(--cds-gap-sm); }
+  .tc-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-xs); }
+  .tc-step { display: grid; grid-template-columns: 2.2em 1fr auto; gap: 2px var(--cds-gap-md); align-items: start;
+    padding: var(--cds-pad-sm) 0; border-top: 1px solid var(--color-border-line); }
+  .tc-step:first-child { border-top: 0; }
+  .tc-step-n { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .tc-step-title { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+  .tc-step-why { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: 2px !important; }
+  .tc-step-setup .tc-step-title::before { content: 'Set up · '; color: var(--color-warn); }
+  .tc-step .tc-batch-text { grid-column: 2 / -1; }
+  @media (max-width: 700px) { .tc-step { grid-template-columns: 2.2em 1fr; } .tc-step .tc-copy { grid-column: 2; justify-self: start; } }
+  .tc-key { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-lg); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .tc-key b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+
+  .tc-map { position: relative; min-height: 420px; }
+  .tc-map svg { display: block; width: 100%; }
+  .tc-map .tc-edge { cursor: pointer; }
+  .tc-map .tc-edge:hover path, .tc-map .tc-edge:focus-visible path { stroke-width: 4; }
+  .tc-links { display: grid; gap: var(--cds-gap-md); }
+  .tc-link { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); font-size: var(--cds-font-size-body); line-height: 1.5; scroll-margin-top: var(--cds-gap-md); }
+  .tc-link.tc-hl { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+  .tc-link-head { display: flex; justify-content: space-between; gap: var(--cds-gap-md); align-items: baseline; flex-wrap: wrap; }
+  .tc-link-name { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .tc-pct { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .tc-bar { height: 6px; border-radius: 3px; background: var(--color-border-line); overflow: hidden; margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+  .tc-bar > i { display: block; height: 100%; }
+  /* readability: clearer hierarchy */
+  .tc h2 { font-size: calc(var(--cds-font-size-heading) * 1.25); font-weight: 600; letter-spacing: -0.01em; }
+  .tc h4 { font-size: var(--cds-font-size-caption); font-weight: 600; color: var(--color-fg); text-transform: uppercase; letter-spacing: 0.06em;
+    padding-top: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); margin: var(--cds-gap-lg) 0 var(--cds-gap-sm); }
+  .tc-step-title, .tc-batch-title, .tc-box-name, .tc-how > summary { font-size: var(--cds-font-size-heading); font-weight: 600; }
+  .tc-step-why { font-size: var(--cds-font-size-body); line-height: 1.45; }
+  .tc-step { padding: var(--cds-pad-md) 0; }
+  .tc-test-title, .tc-link-name { font-weight: 600; }
+  .tc-row > summary { font-weight: 500; }
+  .tc-label { font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .tc-tab { font-size: var(--cds-font-size-heading); }
+  .tc > * + * { margin-top: var(--cds-gap-lg); }
+</style>
+
+<div class="tc">
+  <header id="top">
+    <h1>{{REPO}}: test coverage</h1>
+    <p class="tc-what">An automated check reads the {{REPO}} code, docs and tests. It lists the tests still owed (missing or too weak), most important first, and maps how {{REPO}}'s parts connect, with how much of each connection is tested. Rerun it after adding tests to track progress.</p>
+  </header>
+
+  <nav class="tc-tabs" role="tablist" aria-label="Views">
+    <button class="tc-tab" role="tab" id="tab-owed" aria-controls="owed" aria-selected="true">Tests owed</button>
+    <button class="tc-tab" role="tab" id="tab-map" aria-controls="map" aria-selected="false">Service map</button>
+  </nav>
+
+  <section id="owed" class="tc-panel" role="tabpanel" aria-labelledby="tab-owed">
+    <div class="tc-overview" id="overview" data-embeddable>
+      <div class="tc-card">
+        <p class="tc-label">Tests owed</p>
+        <p class="tc-big" data-draw="v-owed" data-source="summary" data-field="items_owed" data-row="0">—</p>
+        <p class="tc-sub" data-draw="d-owed">—</p>
+      </div>
+      <div class="tc-card">
+        <p class="tc-label">Features with a gap</p>
+        <p class="tc-big"><span data-draw="v-gaps" data-source="summary" data-field="features_with_gaps" data-row="0">—</span><span class="tc-sub"> of <span data-draw="v-features" data-source="summary" data-field="features" data-row="0">—</span></span></p>
+        <p class="tc-sub">The rest are tested at every level they need.</p>
+      </div>
+      <div class="tc-card tc-wide">
+        <p class="tc-label">Most important next</p>
+        <p data-draw="next-title" data-source="items">—</p>
+        <p class="tc-sub" data-draw="next-why">—</p>
+      </div>
+    </div>
+
+
+    <section class="tc-card tc-plan" id="plan" data-embeddable>
+      <div class="tc-prompt-head"><h2>Recommended order</h2><span class="tc-sub">Work top to bottom. Each step is one prompt for Claude Code, about one pull request.</span></div>
+      <ol class="tc-steps" data-draw="plan" data-source="plan"></ol>
+    </section>
+    <div class="tc-boxes" id="boxes" data-embeddable>
+      <button class="tc-box" data-kind="unit" aria-pressed="false" aria-controls="detail">
+        <span class="tc-box-name">Unit</span>
+        <span><span class="tc-box-count" data-draw="n-unit" data-source="owed" data-field="owed" data-where="kind=unit">—</span> owed</span>
+        <span class="tc-sub">One function or rule on its own.</span>
+      </button>
+      <button class="tc-box" data-kind="component" aria-pressed="false" aria-controls="detail">
+        <span class="tc-box-name">Component</span>
+        <span><span class="tc-box-count" data-draw="n-component" data-source="owed" data-field="owed" data-where="kind=component">—</span> owed</span>
+        <span class="tc-sub">One part as a whole (a page, an endpoint, a command), outside services stubbed. Includes Storybook stories.</span>
+      </button>
+      <button class="tc-box" data-kind="integration" aria-pressed="false" aria-controls="detail">
+        <span class="tc-box-name">Integration</span>
+        <span><span class="tc-box-count" data-draw="n-integration" data-source="owed" data-field="owed" data-where="kind=integration">—</span> owed</span>
+        <span class="tc-sub">Real systems talking to each other.</span>
+      </button>
+      <button class="tc-box" data-kind="e2e" aria-pressed="false" aria-controls="detail">
+        <span class="tc-box-name">End-to-end</span>
+        <span><span class="tc-box-count" data-draw="n-e2e" data-source="owed" data-field="owed" data-where="kind=e2e">—</span> owed</span>
+        <span class="tc-sub">A whole user journey through the real app.</span>
+      </button>
+    </div>
+
+    <div class="tc-detail" id="detail" data-draw="detail" data-source="items batches setup" aria-live="polite"></div>
+
+    <div class="tc-key" id="key">
+      <span><b>#1, #2…</b> priority across all types</span>
+      <span><span class="tc-bad">●</span> <b>missing</b>: no test reaches it</span>
+      <span><span class="tc-warn">●</span> <b>too weak</b>: a test exists but a likely bug gets past it</span>
+      <span><b>Size</b>: XS one assertion · S a new test file · M new setup · L new tooling</span>
+    </div>
+
+
+    <details class="tc-how" id="how-owed">
+      <summary>How we got these numbers</summary>
+      <div>
+        <p>Claude Code, using the feature-test-coverage skill, reads {{REPO}}'s docs, code and tests and works through four steps:</p>
+        <ol>
+          <li><b>Features.</b> It lists what users and operators would name as the product's features, from the README, docs, routes, commands and exports.</li>
+          <li><b>What each feature needs.</b> For each feature it decides which kinds of test it needs (unit, component, integration, end-to-end; Storybook stories count as component). A kind the feature doesn't need, such as browser tests for a library, is marked not needed and never counted against it.</li>
+          <li><b>What exists.</b> For each needed kind it finds the tests that reach the feature and judges them: <b>covered</b>, <b>too weak</b> (a test exists, but a likely bug would still pass it) or <b>missing</b>. Every judgment names the test it is based on, or what it searched for and didn't find.</li>
+          <li><b>Tests owed.</b> Each too-weak or missing judgment becomes a test owed, ranked by risk (money, data, security and features a past fix left untested come first), then by how cheap it is to write.</li>
+          <li><b>Tooling.</b> If a kind of test has nothing to run it in the repo (no end-to-end tool, say), it recommends one to set up first, matched to the stack, and only when the repo has none.</li>
+        </ol>
+        <h4>How far to trust them</h4>
+        <ul>
+          <li>These are judgments with named evidence, not a measured coverage report. Use them to decide where to look first.</li>
+          <li>Two runs on the same code can differ by a few items, so a change of one or two between checks may just be noise.</li>
+          <li>Before acting on an item, open it: the evidence and "what it must check" make it quick to confirm.</li>
+        </ul>
+      </div>
+    </details>
+    <div class="tc-card" id="progress" data-embeddable>
+      <h2>Progress</h2>
+      <p class="tc-muted" data-draw="progress-note">—</p>
+    </div>
+  </section>
+
+  <section id="map" class="tc-panel" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <div class="tc-overview" id="map-overview" data-embeddable>
+      <div class="tc-card">
+        <p class="tc-label">Connection behaviours tested</p>
+        <p class="tc-big"><span data-draw="v-linkpct" data-source="linksum" data-field="pct" data-row="0">—</span>%</p>
+        <p class="tc-sub" data-draw="d-linkpct">—</p>
+      </div>
+      <div class="tc-card">
+        <p class="tc-label">Connections with nothing tested</p>
+        <p class="tc-big"><span data-draw="v-zero" data-source="linksum" data-field="untested_links" data-row="0">—</span><span class="tc-sub"> of <span data-draw="v-links" data-source="linksum" data-field="links" data-row="0">—</span></span></p>
+        <p class="tc-sub">A connection is one part calling another.</p>
+      </div>
+      <div class="tc-card tc-wide">
+        <p class="tc-label">How to read the map</p>
+        <p class="tc-sub">Left: what users touch. Middle: {{REPO}}'s backend. Right (dashed): data and outside systems it calls. Each line is a connection, labelled with the share of its behaviours (an answer, an error, a timeout…) that a test checks across it; calls inside the backend run between neighbouring boxes. Solid <span class="tc-good">80%+</span>, dashed <span class="tc-warn">40–79%</span>, dotted <span class="tc-bad">under 40%</span>. Click a line for the detail.</p>
+      </div>
+    </div>
+
+    <details class="tc-how" id="how-map">
+      <summary>How we got these percentages</summary>
+      <div>
+        <ol>
+          <li><b>Parts and connections.</b> Claude Code reads {{REPO}}'s code and docs and lists its parts (frontend, backend) and the outside systems they use, then each connection where one part calls another.</li>
+          <li><b>Behaviours on each connection.</b> For each connection it lists what can happen across it, from the docs and the code: a normal answer, an error, a timeout, a login that fails, a payload in the wrong shape.</li>
+          <li><b>Which are tested.</b> For each behaviour it looks for a test that exercises it across that connection and names that test. A test that fakes the other side only counts for what it actually checks.</li>
+          <li><b>The percentage</b> is tested behaviours ÷ listed behaviours for that connection. The headline is the same sum over every connection. Each connection's card below shows the counts behind its percentage ("1 of 6 behaviours tested").</li>
+        </ol>
+        <h4>How far to trust them</h4>
+        <ul>
+          <li>Claude chooses which behaviours to list, so a connection with few listed can swing a lot: 1 of 2 is 50%. Check the counts on the card before reading much into a percentage.</li>
+          <li>"Tested" is judged by reading the tests, and running them where the check could. It is a judgment with a named test as evidence, not measured coverage.</li>
+          <li>Treat the map as a guide to where integration testing is thinnest, then confirm on the card.</li>
+        </ul>
+      </div>
+    </details>
+    <div class="tc-card tc-map" id="service-map" data-embeddable data-draw="map" data-source="services connections"></div>
+    <div class="tc-links" id="links" data-draw="links" data-source="connections"></div>
+  </section>
+</div>
+
+<script>
+  window.tcKindName = { unit: 'Unit', component: 'Component', integration: 'Integration', e2e: 'End-to-end' };
+  window.tcKindOf = (k) => k === 'story' ? 'component' : k;
+  window.tcSel = null;
+
+  dash.calc('summary', {
+    title: 'Latest check',
+    description: 'The last row of the runs file: tests owed, features checked and features with a gap.',
+    inputs: ['runs'],
+    fn: (runs) => runs.length ? [{ items_owed: Number(runs[runs.length - 1].items_owed),
+      features: Number(runs[runs.length - 1].features), features_with_gaps: Number(runs[runs.length - 1].features_with_gaps) }] : [],
+  });
+  dash.calc('owed', {
+    title: 'Tests owed by type, latest run',
+    description: 'From the last row of the runs file.',
+    inputs: ['runs'],
+    fn: (runs) => {
+      if (!runs.length) return [];
+      const r = runs[runs.length - 1], n = (k) => Number(r[k] || 0);
+      // Storybook story tests count as component tests
+      return ['unit', 'component', 'integration', 'e2e'].map((kind) => ({ kind,
+        owed: n('owed_' + kind) + (kind === 'component' ? n('owed_story') : 0),
+        covered: n('covered_' + kind) + (kind === 'component' ? n('covered_story') : 0) }));
+    },
+  });
+  dash.calc('linksum', {
+    title: 'Service map totals',
+    description: 'Across all connections: behaviours tested out of behaviours listed, and connections with none tested.',
+    inputs: ['connections'],
+    fn: (connections) => {
+      if (!connections.length) return [];
+      const total = connections.reduce((a, c) => a + Number(c.behaviours), 0), tested = connections.reduce((a, c) => a + Number(c.tested), 0);
+      return [{ pct: total ? Math.round(100 * tested / total) : 0, tested, total, links: connections.length,
+        untested_links: connections.filter((c) => Number(c.tested) === 0).length }];
+    },
+  });
+
+  // tabs
+  const tcShowTab = (id) => {
+    document.querySelectorAll('.tc-tab').forEach((t) => t.setAttribute('aria-selected', String(t.getAttribute('aria-controls') === id)));
+    document.querySelectorAll('.tc-panel').forEach((p) => { p.hidden = p.id !== id; });
+    dash.setLink(id);
+  };
+  document.querySelectorAll('.tc-tab').forEach((t) => t.addEventListener('click', () => tcShowTab(t.getAttribute('aria-controls'))));
+  if (location.hash === '#map') tcShowTab('map');
+  else if (location.hash === '#owed') tcShowTab('owed');
+
+  // boxes
+  const tcPick = (kind, scroll) => {
+    window.tcSel = kind;
+    document.querySelectorAll('.tc-box').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+    dash.draw('detail');
+    if (scroll) { const bx = document.getElementById('boxes'); if (bx) bx.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }
+  };
+  document.querySelectorAll('.tc-box').forEach((b) => b.addEventListener('click', () => tcPick(b.dataset.kind, true)));
+
+  dash.onData(() => {
+    const d = dash.data('owed'); if (d.status !== 'ok') return;
+    document.querySelectorAll('.tc-box').forEach((b) => { const r = d.data.find((x) => x.kind === b.dataset.kind); b.classList.toggle('tc-box-zero', !!r && r.owed === 0); });
+  });
+
+  const tcLast = () => { const r = dash.data('runs'); return r.status === 'ok' && r.data.length ? r.data[r.data.length - 1] : null; };
+  const tcPrev = () => { const r = dash.data('runs'); return r.status === 'ok' && r.data.length > 1 ? r.data[r.data.length - 2] : null; };
+  const tcOpen = () => { const d = dash.data('items'); return d.status === 'ok' ? d.data.filter((w) => w.state === 'open').sort((a, b) => +a.priority - +b.priority) : null; };
+
+  dash.draw('v-owed', (el) => { const l = tcLast(); el.textContent = l ? l.items_owed : '—'; });
+  dash.draw('v-gaps', (el) => { const l = tcLast(); el.textContent = l ? l.features_with_gaps : '—'; });
+  dash.draw('v-features', (el) => { const l = tcLast(); el.textContent = l ? l.features : '—'; });
+  dash.draw('d-owed', (el) => {
+    const l = tcLast(), p = tcPrev(); el.className = 'tc-sub';
+    if (!l) { el.textContent = dash.data('runs').status === 'error' ? 'The coverage data failed to load.' : '—'; return; }
+    const when = `as of ${d3.utcFormat('%b %-d')(new Date(l.at))}, commit ${l.commit}`;
+    if (!p) { el.textContent = `First check, ${when}.`; return; }
+    const c = Number(l.items_owed) - Number(p.items_owed);
+    el.textContent = (c < 0 ? `${-c} fewer than last check` : c > 0 ? `${c} more than last check` : 'Same as last check') + `, ${when}.`;
+    el.classList.add(c < 0 ? 'tc-good' : c > 0 ? 'tc-bad' : 'tc-flat');
+  });
+  dash.draw('next-title', (el) => {
+    const o = tcOpen();
+    el.textContent = o ? (o.length ? `#${o[0].priority} · ${o[0].title}` : 'Nothing owed.') : (dash.data('items').status === 'error' ? 'The tests-owed file failed to load.' : '—');
+  });
+  dash.draw('next-why', (el) => {
+    const o = tcOpen();
+    el.textContent = o && o.length ? `${tcKindName[tcKindOf(o[0].kind)]} test, size ${o[0].size}. ${o[0].why || ''}` : '';
+  });
+
+  for (const kind of Object.keys(window.tcKindName)) {
+    dash.draw('n-' + kind, (el) => {
+      const d = dash.data('owed');
+      const row = d.status === 'ok' ? d.data.find((x) => x.kind === kind) : null;
+      el.textContent = row ? String(row.owed) : '—';
+    });
+  }
+
+  dash.draw('detail', (el) => {
+    el.replaceChildren();
+    const d = dash.data('items'), bt = dash.data('batches');
+    const add = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    if (d.status === 'error') { el.append(add('p', 'tc-err', 'The tests-owed file failed to load.')); return; }
+    if (d.status !== 'ok') return;
+    const open = d.data.filter((w) => w.state === 'open').sort((a, b) => +a.priority - +b.priority);
+    if (!window.tcSel) {
+      window.tcSel = open.length ? tcKindOf(open[0].kind) : 'unit';
+      document.querySelectorAll('.tc-box').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === window.tcSel)));
+    }
+    const kind = window.tcSel, list = open.filter((w) => tcKindOf(w.kind) === kind);
+    el.append(add('h2', null, `${tcKindName[kind]} tests owed: ${list.length}`));
+    if (!list.length) {
+      const o = dash.data('owed'); const row = o.status === 'ok' ? o.data.find((x) => x.kind === kind) : null;
+      el.append(add('p', 'tc-none', row && row.covered ? `Nothing owed. ${row.covered} feature${row.covered === 1 ? ' is' : 's are'} already covered at this level.` : 'Nothing owed: no feature in {{REPO}} needs this kind of test.'));
+      return;
+    }
+    // tooling to set up before these tests
+    const su = dash.data('setup');
+    for (const x of (su.status === 'ok' ? su.data.filter((r) => r.kind === kind) : [])) {
+      const card = add('div', 'tc-batch tc-setup');
+      const head = add('div', 'tc-prompt-head');
+      const label = add('div'); label.append(add('span', 'tc-label', 'Set up first'), add('div', 'tc-batch-title', `Recommended: ${x.tool}`));
+      const btn = add('button', 'tc-copy', 'Copy setup prompt'); btn.type = 'button';
+      const pre = add('pre', null, x.prompt);
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(x.prompt); btn.textContent = 'Copied'; }
+        catch { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected: press ⌘C'; }
+        setTimeout(() => { btn.textContent = 'Copy setup prompt'; }, 2500);
+      });
+      head.append(label, btn); card.append(head);
+      if (x.why) card.append(add('p', null, x.why));
+      if (x.first_steps) { const ul = add('ul'); for (const l of String(x.first_steps).split('\n').filter(Boolean)) ul.append(add('li', null, l)); card.append(ul); }
+      if (x.unblocks) card.append(add('p', 'tc-sub', `Unblocks ${x.unblocks}`));
+      const show = add('details', 'tc-batch-text'); show.append(add('summary', null, 'Show prompt'), pre); card.append(show);
+      el.append(card);
+    }
+    // prompts: one per batch
+    const batches = bt.status === 'ok' ? bt.data.filter((b) => tcKindOf(b.kind) === kind) : [];
+    if (batches.length) {
+      const sec = add('div', 'tc-batches');
+      sec.append(add('h4', null, `Prompts for Claude Code: ${batches.length} for ${list.length} test${list.length === 1 ? '' : 's'}`),
+        add('p', 'tc-sub', 'Each prompt covers a batch of tests (up to 6, about one pull request). Paste it into Claude Code started in the repo with: claude --plugin-dir ~/qa-tooling'));
+      for (const b of batches) {
+        const card = add('div', 'tc-batch');
+        const head = add('div', 'tc-prompt-head');
+        const btn = add('button', 'tc-copy', 'Copy prompt'); btn.type = 'button';
+        const pre = add('pre', null, b.prompt);
+        btn.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(b.prompt); btn.textContent = 'Copied'; }
+          catch { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected: press ⌘C'; }
+          setTimeout(() => { btn.textContent = 'Copy prompt'; }, 2500);
+        });
+        const label = add('div');
+        label.append(add('span', 'tc-batch-title', `${b.count} test${b.count === '1' ? '' : 's'}: ${b.title}`), add('span', 'tc-sub', ` · ${b.items}`));
+        head.append(label, btn);
+        const show = add('details', 'tc-batch-text'); show.append(add('summary', null, 'Show prompt'), pre);
+        card.append(head, show);
+        sec.append(card);
+      }
+      el.append(sec);
+    }
+    // tests: one line each, click for detail
+    el.append(add('h4', null, 'The tests'));
+    const bullets = (text) => { const ul = add('ul'); for (const line of String(text).split('\n').filter(Boolean)) ul.append(add('li', null, line)); return ul; };
+    for (const w of list) {
+      const row = add('details', 'tc-row');
+      const sm = add('summary');
+      sm.append(add('span', 'tc-row-pri', '#' + w.priority), add('span', 'tc-row-title', w.title));
+      const tags = add('span', 'tc-row-tags');
+      tags.append(add('span', w.gap === 'thin' ? 'tc-warn' : 'tc-bad', w.gap === 'thin' ? '● too weak' : '● missing'), document.createTextNode(`${w.kind === 'story' ? ' · Storybook story' : ''} · ${w.id} · size ${w.size} · ${w.feature_name}`));
+      sm.append(tags); row.append(sm);
+      const grid = add('div', 'tc-test-grid tc-row-body');
+      const col1 = add('div'), col2 = add('div');
+      const sec = (col, label, node) => col.append(add('h4', null, label), node);
+      if (w.why) sec(col1, 'Why it matters', add('p', null, w.why));
+      if (w.must_assert) sec(col1, 'What it must check', bullets(w.must_assert));
+      if (w.where) sec(col2, 'Where it goes', add('p', 'tc-code', w.where));
+      if (w.acceptance_criteria) sec(col2, 'Done when', bullets(w.acceptance_criteria));
+      if (w.spec) sec(col2, 'Expected behaviour comes from', bullets(w.spec));
+      grid.append(col1, col2); row.append(grid);
+      el.append(row);
+    }
+  });
+
+  dash.draw('plan', (el) => {
+    el.replaceChildren();
+    const d = dash.data('plan');
+    const add = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    if (d.status === 'error') { el.append(add('li', 'tc-err', 'The plan failed to load.')); return; }
+    if (d.status !== 'ok') return;
+    if (!d.data.length) { el.append(add('li', 'tc-none', 'Nothing owed.')); return; }
+    for (const p of [...d.data].sort((a, b) => +a.step - +b.step)) {
+      const li = add('li', 'tc-step' + (p.type === 'setup' ? ' tc-step-setup' : ''));
+      const body = add('div');
+      body.append(add('div', 'tc-step-title', p.title), add('p', 'tc-step-why', p.why_now));
+      const btn = add('button', 'tc-copy', 'Copy prompt'); btn.type = 'button';
+      const pre = add('pre', null, p.prompt);
+      btn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(p.prompt); btn.textContent = 'Copied'; }
+        catch { const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected: press ⌘C'; }
+        setTimeout(() => { btn.textContent = 'Copy prompt'; }, 2500);
+      });
+      const show = add('details', 'tc-batch-text'); show.append(add('summary', null, 'Show prompt'), pre);
+      li.append(add('span', 'tc-step-n', p.step), body, btn, show);
+      el.append(li);
+    }
+  });
+
+  dash.draw('progress-note', (el) => {
+    const r = dash.data('runs'), d = dash.data('items');
+    if (r.status !== 'ok' || d.status !== 'ok') { el.textContent = '—'; return; }
+    const closed = d.data.filter((w) => w.state === 'closed');
+    const series = r.data.map((x) => `${d3.utcFormat('%b %-d')(new Date(x.at))}: ${x.items_owed}`).join(' → ');
+    el.textContent = r.data.length < 2 ? 'One check so far. After the next one, this shows tests owed over time and what got done.'
+      : `Tests owed by check: ${series}. ` + (closed.length ? `Done since last check: ${closed.map((w) => w.title).join('; ')}.` : 'Nothing closed between the last two checks.');
+  });
+
+  // service map
+  const tcPctClass = (p) => p >= 80 ? 'tc-good' : p >= 40 ? 'tc-warn' : 'tc-bad';
+  const tcPctColor = (p) => p >= 80 ? 'var(--color-ok)' : p >= 40 ? 'var(--color-warn)' : 'var(--color-bad)';
+  dash.draw('v-linkpct', (el) => { const s = dash.data('linksum'); el.textContent = s.status === 'ok' && s.data.length ? s.data[0].pct : '—'; });
+  dash.draw('v-zero', (el) => { const s = dash.data('linksum'); el.textContent = s.status === 'ok' && s.data.length ? s.data[0].untested_links : '—'; });
+  dash.draw('v-links', (el) => { const s = dash.data('linksum'); el.textContent = s.status === 'ok' && s.data.length ? s.data[0].links : '—'; });
+  dash.draw('d-linkpct', (el) => { const s = dash.data('linksum'); el.textContent = s.status === 'ok' && s.data.length ? `${s.data[0].tested} of ${s.data[0].total} behaviours across ${s.data[0].links} connections.` : (s.status === 'error' ? 'The service map failed to load.' : '—'); });
+
+  const tcFocusLink = (id) => {
+    document.querySelectorAll('.tc-link').forEach((c) => c.classList.toggle('tc-hl', c.dataset.key === encodeURIComponent(id)));
+    const card = [...document.querySelectorAll('.tc-link')].find((c) => c.dataset.key === encodeURIComponent(id));
+    if (card) card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
+
+  dash.draw('map', (el) => {
+    el.replaceChildren();
+    const sv = dash.data('services'), cn = dash.data('connections');
+    if (sv.status === 'error' || cn.status === 'error') { el.append(Object.assign(document.createElement('p'), { className: 'tc-err', textContent: 'The service map failed to load.' })); return; }
+    if (sv.status !== 'ok' || cn.status !== 'ok' || !sv.data.length) return;
+    const used = new Set(cn.data.flatMap((c) => [c.from, c.to]));
+    // three columns: frontend | backend | data & outside systems. Use the skill's layer when it gave one.
+    const layerOf = (s) => {
+      if (s.layer) return s.layer === 'frontend' ? 0 : s.layer === 'backend' ? 1 : 2;
+      if (s.kind === 'external') return 2;
+      return /page|browser|client|frontend|\bui\b|react|vue|angular|html|mobile|app shell/i.test(s.name) ? 0 : 1;
+    };
+    const nodes = sv.data.filter((s) => used.has(s.id)).map((s) => {
+      const m = String(s.name).match(/^(.*?)\s*\((.*)\)\s*$/);
+      return { id: s.id, col: layerOf(s), title: m ? m[1] : s.name, sub: m ? m[2] : '' };
+    });
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    const links = cn.data.filter((c) => byId.has(c.from) && byId.has(c.to)).map((c) => ({ ...c, s: byId.get(c.from), t: byId.get(c.to), p: Number(c.pct) }));
+    const cols = [0, 1, 2].map((c) => nodes.filter((n) => n.col === c));
+    // middle column ordered by call order; outer columns ordered by where their middle neighbours sit
+    const mid = cols[1];
+    const inner = links.filter((l) => l.s.col === 1 && l.t.col === 1);
+    const kids = (n) => inner.filter((l) => l.s === n).map((l) => l.t);
+    const hasParent = new Set(inner.map((l) => l.t.id));
+    const degree = (n) => links.filter((l) => l.s === n || l.t === n).length;
+    // parts called from the frontend first, then by how connected they are
+    const fromLeft = (n) => links.some((l) => l.t === n && l.s.col === 0) ? 0 : 1;
+    const roots = mid.filter((n) => !hasParent.has(n.id)).sort((a, b) => fromLeft(a) - fromLeft(b) || degree(b) - degree(a));
+    const order = [], seen = new Set();
+    const visit = (n) => { if (seen.has(n.id)) return; seen.add(n.id); order.push(n); kids(n).sort((a, b) => degree(b) - degree(a)).forEach(visit); };
+    roots.forEach(visit); mid.forEach(visit);
+    order.forEach((n, i) => { n.row = i; });
+    cols[1] = order;
+    for (const c of [0, 2]) {
+      for (const n of cols[c]) { const nb = links.filter((l) => l.s === n || l.t === n).map((l) => (l.s === n ? l.t : l.s)).filter((x) => x.col === 1); n.key = nb.length ? d3.mean(nb, (x) => x.row) : 99; }
+      cols[c].sort((a, b) => a.key - b.key).forEach((n, i) => { n.row = i; });
+    }
+    const W = Math.max(el.clientWidth - 2, 640), rowH = 78, top = 56;
+    const H = top + d3.max(cols, (c) => c.length) * rowH + 16;
+    const boxW = Math.min(260, W * 0.2), boxH = 50;
+    const colX = [W * 0.14, W * 0.5, W * 0.86];
+    for (const c of cols) { const off = top + (d3.max(cols, (k) => k.length) - c.length) * rowH / 2; c.forEach((n) => { n.x = colX[n.col]; n.y = off + n.row * rowH + rowH / 2; }); }
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+      .attr('role', 'img').attr('aria-label', 'Frontend, backend, and data and outside systems in three columns, with lines into the backend labelled by the share of each connection that is tested');
+    // column bands and headings
+    const heads = ['Frontend', 'Backend', 'Data & outside systems'];
+    [0, 1, 2].forEach((c) => {
+      svg.append('rect').attr('x', colX[c] - boxW / 2 - 18).attr('y', 8).attr('width', boxW + 36).attr('height', H - 12).attr('rx', 12)
+        .style('fill', 'none').style('stroke', 'var(--color-border-line)').style('stroke-dasharray', '2 6');
+      svg.append('text').attr('x', colX[c]).attr('y', 34).attr('text-anchor', 'middle').style('font-size', '13px')
+        .style('font-weight', 'var(--cds-font-weight-medium)').style('fill', 'var(--color-fg-muted)').text(heads[c] + (cols[c].length ? '' : ' (none found)'));
+    });
+    const defs = svg.append('defs');
+    for (const [k, c] of [['good', 'var(--color-ok)'], ['warn', 'var(--color-warn)'], ['bad', 'var(--color-bad)']])
+      defs.append('marker').attr('id', 'tc-arrow-' + k).attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+        .attr('markerWidth', 6).attr('markerHeight', 6).attr('orient', 'auto-start-reverse').append('path').attr('d', 'M0,0L10,5L0,10z').style('fill', c);
+    const tier = (p) => p >= 80 ? 'good' : p >= 40 ? 'warn' : 'bad';
+    // same-column calls bulge out on the column's left side, wider for longer spans
+    const geom = (l) => {
+      const a = l.s, b = l.t;
+      if (a.col === b.col && Math.abs(b.row - a.row) === 1) {
+        const down = b.y > a.y, y1 = a.y + (down ? boxH / 2 : -boxH / 2), y2 = b.y + (down ? -boxH / 2 - 2 : boxH / 2 + 2);
+        return { d: `M${a.x},${y1}L${b.x},${y2}`, lab: [a.x + 34, (y1 + y2) / 2] };
+      }
+      if (a.col === b.col) {
+        const x = a.x - boxW / 2, span = Math.abs(b.row - a.row), bulge = 22 + 16 * span;
+        const P = [[x, a.y], [x - bulge, a.y], [x - bulge, b.y], [x - 2, b.y]];
+        return { d: `M${P[0]}C${P[1]} ${P[2]} ${P[3]}`, lab: [x - bulge * 0.75, (a.y + b.y) / 2] };
+      }
+      const leftToRight = a.col < b.col;
+      const x1 = leftToRight ? a.x + boxW / 2 : a.x - boxW / 2, x2 = leftToRight ? b.x - boxW / 2 - 2 : b.x + boxW / 2 + 2;
+      const mx = (x1 + x2) / 2, P = [[x1, a.y], [mx, a.y], [mx, b.y], [x2, b.y]];
+      // label on the outer-column end so labels into the busy middle column don't stack
+      const t = 0.5, u = 1 - t;
+      const pt = [0, 1].map((k) => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]);
+      return { d: `M${P[0]}C${P[1]} ${P[2]} ${P[3]}`, lab: pt };
+    };
+    for (const l of links) l.g = geom(l);
+    // de-overlap labels that share a vertical band: sort by y, keep at least 26px apart
+    const bands = d3.groups(links, (l) => Math.round(l.g.lab[0] / 60));
+    for (const [, group] of bands) {
+      group.sort((a, b) => a.g.lab[1] - b.g.lab[1]);
+      for (let i = 1; i < group.length; i++) {
+        const prev = group[i - 1].g.lab, cur = group[i].g.lab;
+        if (Math.abs(cur[0] - prev[0]) < 50 && cur[1] - prev[1] < 26) cur[1] = prev[1] + 26;
+      }
+    }
+    const eg = svg.append('g').selectAll('g').data(links).join('g').attr('class', 'tc-edge').attr('tabindex', 0)
+      .attr('role', 'button').attr('aria-label', (l) => `${l.from_name} to ${l.to_name}: ${l.pct}% tested`)
+      .on('click', (ev, l) => tcFocusLink(l.id)).on('keydown', (ev, l) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tcFocusLink(l.id); } });
+    eg.append('path').attr('fill', 'none').attr('stroke', 'transparent').attr('stroke-width', 16).attr('d', (l) => l.g.d);
+    eg.append('path').attr('fill', 'none').attr('stroke-width', 2.5).style('stroke', (l) => tcPctColor(l.p))
+      .style('stroke-dasharray', (l) => l.p >= 80 ? null : l.p >= 40 ? '7 4' : '2 4')
+      .attr('marker-end', (l) => `url(#tc-arrow-${tier(l.p)})`).attr('d', (l) => l.g.d);
+    const lab = eg.append('g').attr('transform', (l) => `translate(${l.g.lab})`);
+    lab.append('rect').attr('x', -22).attr('y', -11).attr('width', 44).attr('height', 22).attr('rx', 11)
+      .style('fill', 'var(--color-bg)').style('stroke', (l) => tcPctColor(l.p));
+    lab.append('text').attr('text-anchor', 'middle').attr('dy', '0.35em').style('font-size', '12px').style('fill', 'var(--color-fg)')
+      .style('font-variant-numeric', 'tabular-nums').text((l) => l.pct + '%');
+    const ng = svg.append('g').selectAll('g').data(nodes).join('g').attr('transform', (n) => `translate(${n.x},${n.y})`);
+    ng.append('rect').attr('x', -boxW / 2).attr('y', -boxH / 2).attr('width', boxW).attr('height', boxH).attr('rx', 8)
+      .style('fill', 'var(--color-bg)').style('stroke', (n) => n.col === 2 ? 'var(--color-fg-muted)' : 'var(--color-fg)')
+      .style('stroke-dasharray', (n) => n.col === 2 ? '4 3' : null);
+    const fit = (sel, max) => sel.each(function () { let t = this.textContent; while (this.getComputedTextLength() > max && t.length > 4) { t = t.slice(0, -2); this.textContent = t + '…'; } });
+    ng.append('text').attr('text-anchor', 'middle').attr('dy', (n) => n.sub ? '-0.25em' : '0.35em').style('font-size', '14px').style('fill', 'var(--color-fg)')
+      .style('font-weight', 'var(--cds-font-weight-medium)').text((n) => n.title).call(fit, boxW - 16);
+    ng.filter((n) => n.sub).append('text').attr('text-anchor', 'middle').attr('dy', '1.15em').style('font-size', '11px').style('fill', 'var(--color-fg-muted)')
+      .style('font-family', 'ui-monospace, monospace').text((n) => n.sub).call(fit, boxW - 16);
+  });
+
+  dash.draw('links', (el) => {
+    el.replaceChildren();
+    const cn = dash.data('connections');
+    if (cn.status !== 'ok') return;
+    const add = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    el.append(add('h2', null, 'Connections, least tested first'));
+    const rows = [...cn.data].sort((a, b) => Number(a.pct) - Number(b.pct) || Number(b.behaviours) - Number(a.behaviours));
+    for (const c of rows) {
+      const p = Number(c.pct);
+      const card = add('article', 'tc-link'); card.dataset.key = encodeURIComponent(c.id);
+      const head = add('div', 'tc-link-head');
+      head.append(add('span', 'tc-link-name', `${c.from_name} → ${c.to_name}`), add('span', 'tc-pct ' + tcPctClass(p), p + '%'));
+      card.append(head);
+      if (c.what) card.append(add('p', 'tc-muted', c.what));
+      const bar = add('div', 'tc-bar'); const fill = add('i'); fill.style.width = p + '%'; fill.style.background = tcPctColor(p); bar.append(fill); card.append(bar);
+      card.append(add('p', 'tc-sub', `${c.tested} of ${c.behaviours} behaviours tested`));
+      const grid = add('div', 'tc-test-grid');
+      const col = (label, text, mark) => {
+        const d = add('div'); d.append(add('h4', null, label)); const ul = add('ul', 'tc-checks');
+        for (const l of String(text || '').split('\n').filter(Boolean)) {
+          const [what, ev] = l.split('\t');
+          const li = add('li'); li.append(add('span', mark === '✓' ? 'tc-mark tc-good' : 'tc-mark tc-bad', mark), add('span', null, what));
+          if (ev) li.append(add('span', 'tc-ev', ev));
+          ul.append(li);
+        }
+        if (!ul.children.length) ul.append(add('li', 'tc-muted', 'none'));
+        d.append(ul); return d;
+      };
+      grid.append(col('Not tested', c.untested_list, '✗'), col('Tested, and by which test', c.tested_list, '✓'));
+      card.append(grid);
+      el.append(card);
+    }
+  });
+</script>

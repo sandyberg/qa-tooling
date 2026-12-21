@@ -240,17 +240,43 @@ its runner and command, and the unusual places you found) and **Not assessed**.
 One matrix row per feature and kind (`story` is `not-needed` when the repo has no story tool). `status` is one of
 `covered`, `thin`, `missing`, `not-needed`; `kind` one of the five kinds.
 
-**History**: if the user keeps a coverage history folder (they name it, or `test-coverage/history/` exists), also
-run `node <this skill's folder>/history.mjs <that folder's parent> --add test-coverage.json`. It files this run as a
-dated snapshot and rebuilds `dashboard/runs.csv`, `matrix.csv` and `items.csv`: progress across runs, the matrix with
-what changed since the last run, and work items open or closed since then. Don't invent a history the user didn't ask for.
+**History**: always run `node <this skill's folder>/history.mjs <dir> --add test-coverage.json`, where `<dir>` is the
+history folder's parent: the one the user names, else `test-coverage/` at the repo root (say that you created it, as
+it is a new untracked folder). It files this run as a dated snapshot under `<dir>/history/` and rebuilds the CSVs in
+`<dir>/dashboard/`: `runs.csv` (progress across runs), `matrix.csv`, `items.csv` (open, and closed since the last
+run), `batches.csv` (one ready-to-paste prompt per batch of up to six items), `plan.csv` (the Do next order),
+`setup.csv`, `services.csv` and `connections.csv`.
+
+**Dashboard**: when the claude-artifacts tools are available (`create_from_type`, `upload_asset`, `db_write`,
+`db_write_files`), put the run on a dashboard artifact made from the **Data** type, always with the page in
+`<this skill's folder>/dashboard-template/`, so every run looks the same. Don't hand-write a page instead.
+
+1. **Find the dashboard.** If `<dir>/dashboard/artifact.json` exists, it holds `{slug, url, repo}` from an earlier run:
+   update that dashboard (step 4). Otherwise create one with `create_from_type` (the Data type's slug, from `guide`
+   with intent `other` or `list_types`), titled `<repo>: tests owed`, then write `artifact.json`.
+2. **Upload the CSVs** that `dashboard-template/datasets.json` lists, from `<dir>/dashboard/`, in one `upload_asset`
+   call. Each answer's `url` (`/_blob/<id>`) is that dataset's file.
+3. **Write a new dashboard** in one `db_write`: `dash/meta` `{title}`, and for each entry of `datasets.json` a
+   `datasets/<id>` `set` of `{title, description, source: {kind: "file", url, name: <file>, format: "csv"},
+   updated: {at: <ISO time now, from a clock>, by: "feature-test-coverage skill, filed by history.mjs"}}`, with
+   `{{REPO}}` replaced by the repo's name. Then fill the page: replace every `{{REPO}}` in `dashboard-template/index.html`
+   with the repo's name, wrap it as `{"text": <page>}` in a JSON file in your working folder, and write it to
+   `files/index.html` with `db_write_files` (the page is too long to send inline). Change nothing else in the page.
+4. **Update an existing dashboard**: upload the new CSVs (step 2), then `update` each `datasets/<id>` with the new
+   `source.url` and `updated` (read each first for its `ifVersion`; `update`, not `set`, keeps marks the page wrote).
+   Leave `files/index.html` alone unless the template has changed since it was written.
+5. **Check it**: `db_whoami`, then read `data/users/<id>/check` and `runs`. Fix a `failed` page or a mark that
+   disagrees; `not_shown` or no check just means nobody has the page open yet.
+
+Give the user the dashboard's URL. It starts private to them; they share it from its page. Everyone who can open it
+can read the attached CSVs. If the artifacts tools aren't available, say so and stop at the files.
 
 **Tracker tickets**: never create them yourself. Offer to. If the user asks, show the list you'd create (title,
 priority, labels) and check for existing tickets with the same title first; create only after they confirm, with the
 tracker tool you have (Jira, GitHub Issues). Each ticket's description holds `must_assert`, `where`, `why` and the
 acceptance criteria.
 
-Finish with the commands you ran and confirmation that `git status` shows nothing changed but the two output files
-(remove any coverage or cache files your runs left that the repo doesn't ignore).
+Finish with the dashboard's URL, the commands you ran and confirmation that `git status` shows nothing changed but the
+two output files and the history folder (remove any coverage or cache files your runs left that the repo doesn't ignore).
 
 Background and sources: `docs/research/feature-test-coverage.md` in the qa-tooling repo.
